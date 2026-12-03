@@ -17,6 +17,7 @@ export interface HomepagePost {
 
 interface LandingPageClientProps {
   featuredPosts?: HomepagePost[]
+  networkMap?: { desktop: string; mobile: string }
 }
 
 const CLOUDS_URL = 'https://clouds.alternatefutures.ai'
@@ -135,6 +136,7 @@ function Arrow() {
 
 export default function LandingPageClient({
   featuredPosts = [],
+  networkMap,
 }: LandingPageClientProps) {
   const [modalState, setModalState] = useState<{
     isOpen: boolean
@@ -323,6 +325,23 @@ export default function LandingPageClient({
               </div>
             </dl>
           </div>
+
+          {networkMap && (
+            <figure className="home-shell home-galaxy">
+              <div
+                className="home-galaxy-map home-galaxy-map-wide"
+                dangerouslySetInnerHTML={{ __html: networkMap.desktop }}
+              />
+              <div
+                className="home-galaxy-map home-galaxy-map-narrow"
+                dangerouslySetInnerHTML={{ __html: networkMap.mobile }}
+              />
+              <figcaption>
+                One way in, many independent providers behind it. Every
+                connection runs through Clouds.
+              </figcaption>
+            </figure>
+          )}
         </section>
 
         <section className="home-company" aria-labelledby="company-title">

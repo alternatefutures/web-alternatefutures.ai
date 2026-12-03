@@ -500,6 +500,55 @@
   align-items: start;
 }
 
+/* Galaxy network map (issue #38). Wide variant from 1024px; the narrow,
+   portrait variant below that keeps labels at >=12px rendered. */
+.home-galaxy {
+  z-index: 1;
+  margin-top: clamp(64px, 8vw, 120px);
+  margin-bottom: 0;
+}
+
+.home-galaxy-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 28px;
+  box-shadow: 14px 14px 0 var(--home-blue-dark);
+}
+
+.home-galaxy-map-narrow {
+  display: none;
+}
+
+.home-galaxy figcaption {
+  margin-top: 26px;
+  color: rgba(249, 245, 238, 0.82);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+@media (max-width: 1023px) {
+  .home-galaxy-map-wide {
+    display: none;
+  }
+
+  .home-galaxy-map-narrow {
+    display: block;
+    max-width: 480px;
+    margin-inline: auto;
+  }
+
+  .home-galaxy-map svg {
+    border-radius: 22px;
+    box-shadow: 8px 8px 0 var(--home-blue-dark);
+  }
+
+  .home-galaxy figcaption {
+    max-width: 480px;
+    margin-inline: auto;
+  }
+}
+
 .home-eyebrow-light {
   color: var(--home-peach);
 }

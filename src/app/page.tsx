@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import LandingPageClient, { type HomepagePost } from '@/components/LandingPageClient'
 import { fetchPublishedPosts } from '@/lib/blog-api'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 import './landing.css'
 
 const SITE_URL = 'https://www.alternatefutures.ai'
@@ -109,8 +111,19 @@ const structuredData = {
   ],
 }
 
+// Inlined (not <img>) so the map picks up the page's Instrument Sans and its
+// <title>/<desc> are read by assistive tech. Source files live in public/home/.
+async function loadNetworkMap() {
+  const dir = path.join(process.cwd(), 'public', 'home')
+  const [desktop, mobile] = await Promise.all([
+    readFile(path.join(dir, 'galaxy-network-map.svg'), 'utf8'),
+    readFile(path.join(dir, 'galaxy-network-map-mobile.svg'), 'utf8'),
+  ])
+  return { desktop, mobile }
+}
+
 export default async function LandingPage() {
-  const posts = await fetchPublishedPosts(3)
+  const [posts, networkMap] = await Promise.all([fetchPublishedPosts(3), loadNetworkMap()])
   const featuredPosts: HomepagePost[] = posts.map((post) => ({
     slug: post.slug,
     title: post.title,
@@ -128,7 +141,7 @@ export default async function LandingPage() {
           __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
         }}
       />
-      <LandingPageClient featuredPosts={featuredPosts} />
+      <LandingPageClient featuredPosts={featuredPosts} networkMap={networkMap} />
     </>
   )
 }

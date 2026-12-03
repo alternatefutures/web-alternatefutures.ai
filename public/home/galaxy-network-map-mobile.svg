@@ -1,0 +1,180 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 1640" class="afg-m" role="img" aria-labelledby="afg-m-title afg-m-desc"><title id="afg-m-title">Clouds by Alternate Futures: one way in to many independent providers</title><desc id="afg-m-desc">A network map drawn as a galaxy. Clouds by Alternate Futures sits at the centre. People and AI agents come in through the dashboard, the acc CLI, or AI coding assistants using the skills plugin. From the centre, Clouds connects to compute: public clouds (AWS, Google Cloud, Microsoft Azure, Oracle Cloud) and specialist providers (Akash for containers, Phala for confidential VMs with TEE, Spheron for GPU machines), to AI model APIs (language: OpenAI, Anthropic, Groq, Together, DeepSeek, OpenRouter, xAI; media: Stability, ElevenLabs, fal.ai, World Labs), and to storage (IPFS, Filecoin via Lighthouse, Arweave via ArDrive Turbo, Storj). Below the centre are Inference Hubs: some owned by Alternate Futures, others owned by people and companies who connect them. Connected hubs send compute into Clouds to sell, and earnings flow back to their owners. In a corner, an air-gapped Inference Hub stands alone inside its own boundary, with no links to anything.</desc><style>
+.afg-m text{font-family:'Instrument Sans',ui-sans-serif,system-ui,sans-serif}
+.afg-m .lbl{fill:#F9F5EE;font-size:15px;font-weight:500}
+.afg-m .sub{fill:#A5B2FF;font-size:13px}
+.afg-m .mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+.afg-m .eye{fill:#FFC7AA;font-size:13px;font-weight:600;letter-spacing:.14em}
+.afg-m .big{fill:#F9F5EE;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.afg-m .clouds{fill:#F9F5EE;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.afg-m .by{fill:#A5B2FF;font-size:13px;font-weight:500}
+.afg-m .flowlbl{fill:#FFC7AA;font-size:13px;font-weight:500}
+.afg-m .halo{fill:#A5B2FF;opacity:.22}
+.afg-m .dot{fill:#F9F5EE}
+.afg-m .junc{fill:#A5B2FF}
+.afg-m .logo{color:#F9F5EE;fill:#F9F5EE}
+.afg-m .chain{stroke:#A5B2FF;stroke-width:1.25;opacity:.5;fill:none}
+.afg-m .lnk{stroke:#A5B2FF;stroke-width:1.6;opacity:.65;fill:none}
+.afg-m .flow-in{stroke:#A5B2FF;stroke-width:2;fill:none}
+.afg-m .flow-out{stroke:#FFC7AA;stroke-width:2;fill:none}
+.afg-m .pulse{stroke:#F9F5EE;stroke-width:2.4;stroke-linecap:round;fill:none;stroke-dasharray:7 93;stroke-dashoffset:100;opacity:0;animation:afg-m-pulse 4.8s linear infinite}
+.afg-m .star{fill:#A5B2FF;transform-box:fill-box;transform-origin:center;animation:afg-m-twinkle 5.5s ease-in-out infinite}
+.afg-m .glow{animation:afg-m-breathe 7s ease-in-out infinite}
+.afg-m .orbit{stroke:#A5B2FF;stroke-width:1;opacity:.28;fill:none}
+.afg-m .orbit-far{opacity:.14}
+.afg-m .core{stroke:#F9F5EE;stroke-opacity:.55;stroke-width:1.5}
+.afg-m .band{fill:#FFC7AA;fill-opacity:.06;stroke:#FFC7AA;stroke-opacity:.55;stroke-width:1.5}
+.afg-m .tab{fill:#0000AF;stroke:#FFC7AA;stroke-opacity:.8;stroke-width:1.5}
+.afg-m .hub{fill:#000AFF;stroke:#FFC7AA;stroke-width:1.75}
+.afg-m .slot{stroke:#FFC7AA;stroke-width:2;stroke-linecap:round;opacity:.85}
+.afg-m .led{fill:#F9F5EE}
+.afg-m .moat{fill:none;stroke:#FFC7AA;stroke-width:1.5}
+.afg-m .moat-in{stroke-opacity:.7}
+.afg-m .moat-out{stroke-opacity:.3}
+@keyframes afg-m-pulse{0%{stroke-dashoffset:100;opacity:0}8%{opacity:.95}85%{opacity:.95}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes afg-m-twinkle{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+@keyframes afg-m-breathe{0%,100%{opacity:1}50%{opacity:.72}}
+@media (prefers-reduced-motion:reduce){.afg-m .pulse{display:none}.afg-m .star,.afg-m .glow{animation:none}}
+</style><defs>
+<radialGradient id="afg-m-core" cx="50%" cy="42%" r="62%"><stop offset="0" stop-color="#3D5AFE"/><stop offset="1" stop-color="#000AFF"/></radialGradient>
+<radialGradient id="afg-m-glow"><stop offset="0" stop-color="#3D5AFE" stop-opacity=".75"/><stop offset=".55" stop-color="#3D5AFE" stop-opacity=".18"/><stop offset="1" stop-color="#3D5AFE" stop-opacity="0"/></radialGradient>
+<marker id="afg-m-arrow-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#A5B2FF"/></marker>
+<marker id="afg-m-arrow-out" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#FFC7AA"/></marker>
+</defs><rect width="360" height="1640" rx="22" fill="#0000AF"/><g transform="translate(309.0 35.0) scale(0.605)"><path d="M14.4727 0.337813C14.5286 -0.112604 15.2106 -0.112604 15.2664 0.337813L15.7342 4.1164C16.3383 8.99558 20.3524 12.8424 25.4437 13.4214L29.3866 13.8697C29.8566 13.9232 29.8566 14.5768 29.3866 14.6303L25.4437 15.0786C20.3524 15.6576 16.3383 19.5044 15.7342 24.3836L15.2664 28.1621C15.2106 28.6126 14.5286 28.6126 14.4727 28.1621L14.0049 24.3836C13.4008 19.5044 9.38669 15.6576 4.29538 15.0786L0.3525 14.6303C-0.1175 14.5768 -0.1175 13.9232 0.3525 13.8697L4.29538 13.4214C9.38669 12.8424 13.4008 8.99558 14.0049 4.1164L14.4727 0.337813Z" class="star" style="animation-delay:-0s"/></g>
+<g transform="translate(294.0 230.0) scale(0.403)"><path d="M14.4727 0.337813C14.5286 -0.112604 15.2106 -0.112604 15.2664 0.337813L15.7342 4.1164C16.3383 8.99558 20.3524 12.8424 25.4437 13.4214L29.3866 13.8697C29.8566 13.9232 29.8566 14.5768 29.3866 14.6303L25.4437 15.0786C20.3524 15.6576 16.3383 19.5044 15.7342 24.3836L15.2664 28.1621C15.2106 28.6126 14.5286 28.6126 14.4727 28.1621L14.0049 24.3836C13.4008 19.5044 9.38669 15.6576 4.29538 15.0786L0.3525 14.6303C-0.1175 14.5768 -0.1175 13.9232 0.3525 13.8697L4.29538 13.4214C9.38669 12.8424 13.4008 8.99558 14.0049 4.1164L14.4727 0.337813Z" class="star" style="animation-delay:-2.2s"/></g>
+<g transform="translate(310.0 1292.0) scale(0.538)"><path d="M14.4727 0.337813C14.5286 -0.112604 15.2106 -0.112604 15.2664 0.337813L15.7342 4.1164C16.3383 8.99558 20.3524 12.8424 25.4437 13.4214L29.3866 13.8697C29.8566 13.9232 29.8566 14.5768 29.3866 14.6303L25.4437 15.0786C20.3524 15.6576 16.3383 19.5044 15.7342 24.3836L15.2664 28.1621C15.2106 28.6126 14.5286 28.6126 14.4727 28.1621L14.0049 24.3836C13.4008 19.5044 9.38669 15.6576 4.29538 15.0786L0.3525 14.6303C-0.1175 14.5768 -0.1175 13.9232 0.3525 13.8697L4.29538 13.4214C9.38669 12.8424 13.4008 8.99558 14.0049 4.1164L14.4727 0.337813Z" class="star" style="animation-delay:-3.4s"/></g>
+<path d="M330 135 C 340 135 346 142 346 152" class="lnk"/>
+<path d="M330 165 C 340 165 346 172 346 182" class="lnk"/>
+<path d="M330 195 C 340 195 346 202 346 212" class="lnk"/>
+<path d="M346 135 V 236 C 346 268 300 284 254 284" class="lnk"/>
+<path d="M346 135 V 236 C 346 268 300 284 254 284" class="pulse" pathLength="100" style="animation-delay:-0.6s"/>
+<circle cx="346" cy="236" r="3.5" class="junc"/>
+<path d="M104 316 C 40 316 20 346 20 436 V 1360" class="lnk"/>
+<path d="M104 316 C 40 316 20 346 20 436 V 1360" class="pulse" pathLength="100" style="animation-delay:-0.8s"/>
+<path d="M120 520 V 366" class="flow-in" marker-end="url(#afg-m-arrow-in)"/>
+<path d="M120 520 V 366" class="pulse" pathLength="100" style="animation-delay:-1.2s"/>
+<path d="M238 520 C 236 460 230 410 224 381" class="flow-in" marker-end="url(#afg-m-arrow-in)"/>
+<path d="M238 520 C 236 460 230 410 224 381" class="pulse" pathLength="100" style="animation-delay:-0.4s"/>
+<path d="M250 352 C 296 390 318 450 318 520" class="flow-out" marker-end="url(#afg-m-arrow-out)"/>
+<path d="M250 352 C 296 390 318 450 318 520" class="pulse" pathLength="100" style="animation-delay:-2.8s"/>
+<circle cx="180" cy="316" r="144" fill="url(#afg-m-glow)" class="glow"/>
+<circle cx="180" cy="316" r="101" class="orbit"/>
+<circle cx="180" cy="316" r="141" class="orbit orbit-far"/>
+<circle cx="180" cy="316" r="76" fill="url(#afg-m-core)" class="core"/>
+<path d="M34.91 15.612H19.296v5.32h12.79v3.18h-12.79V32h-4.17V12.218H34.91zM18.07 9.137 11.748 15.4H6.361l-1.954 4.292H0L9.304 0h4.407zM7.9 12.023h7.248L11.51 4.09z" fill="#F9F5EE" transform="translate(157.2 268.9) scale(1.3)"/>
+<text x="180" y="340" class="clouds" text-anchor="middle">Clouds</text>
+<text x="180" y="363" class="by" text-anchor="middle">by Alternate Futures</text>
+<text x="24" y="44" class="eye">WHO COMES IN</text>
+<text x="24" y="72" class="big">People and AI agents</text>
+<text x="24" y="96" class="sub">come in through</text>
+<circle cx="330" cy="135" r="9.9" class="halo"/><circle cx="330" cy="135" r="4.5" class="dot"/>
+<text x="316.0" y="140" class="lbl" text-anchor="end">Dashboard</text>
+<circle cx="330" cy="165" r="9.9" class="halo"/><circle cx="330" cy="165" r="4.5" class="dot"/>
+<text x="316.0" y="170" class="lbl" text-anchor="end"><tspan class="mono">acc</tspan> CLI</text>
+<circle cx="330" cy="195" r="9.9" class="halo"/><circle cx="330" cy="195" r="4.5" class="dot"/>
+<text x="316.0" y="200" class="lbl" text-anchor="end">AI coding assistants</text>
+<text x="316.0" y="219" class="sub" text-anchor="end">with the skills plugin</text>
+<rect x="40" y="440" width="308" height="232" rx="18" class="band"/>
+<rect x="110" y="658" width="168" height="28" rx="14" class="tab"/>
+<text x="194" y="677" class="eye" text-anchor="middle">INFERENCE HUBS</text>
+<g><rect x="100.0" y="520.0" width="40" height="40" rx="8" class="hub"/><line x1="108.8" y1="532.0" x2="124.8" y2="532.0" class="slot"/><circle cx="130.4" cy="532.0" r="1.8" class="led"/><line x1="108.8" y1="540.0" x2="124.8" y2="540.0" class="slot"/><circle cx="130.4" cy="540.0" r="1.8" class="led"/><line x1="108.8" y1="548.0" x2="124.8" y2="548.0" class="slot"/><circle cx="130.4" cy="548.0" r="1.8" class="led"/></g>
+<text x="120" y="588" class="lbl" text-anchor="middle">Owned by</text>
+<text x="120" y="607" class="lbl" text-anchor="middle">Alternate</text>
+<text x="120" y="626" class="lbl" text-anchor="middle">Futures</text>
+<g><rect x="206.0" y="520.0" width="40" height="40" rx="8" class="hub"/><line x1="214.8" y1="532.0" x2="230.8" y2="532.0" class="slot"/><circle cx="236.4" cy="532.0" r="1.8" class="led"/><line x1="214.8" y1="540.0" x2="230.8" y2="540.0" class="slot"/><circle cx="236.4" cy="540.0" r="1.8" class="led"/><line x1="214.8" y1="548.0" x2="230.8" y2="548.0" class="slot"/><circle cx="236.4" cy="548.0" r="1.8" class="led"/></g>
+<g><rect x="252.0" y="520.0" width="40" height="40" rx="8" class="hub"/><line x1="260.8" y1="532.0" x2="276.8" y2="532.0" class="slot"/><circle cx="282.4" cy="532.0" r="1.8" class="led"/><line x1="260.8" y1="540.0" x2="276.8" y2="540.0" class="slot"/><circle cx="282.4" cy="540.0" r="1.8" class="led"/><line x1="260.8" y1="548.0" x2="276.8" y2="548.0" class="slot"/><circle cx="282.4" cy="548.0" r="1.8" class="led"/></g>
+<g><rect x="298.0" y="520.0" width="40" height="40" rx="8" class="hub"/><line x1="306.8" y1="532.0" x2="322.8" y2="532.0" class="slot"/><circle cx="328.4" cy="532.0" r="1.8" class="led"/><line x1="306.8" y1="540.0" x2="322.8" y2="540.0" class="slot"/><circle cx="328.4" cy="540.0" r="1.8" class="led"/><line x1="306.8" y1="548.0" x2="322.8" y2="548.0" class="slot"/><circle cx="328.4" cy="548.0" r="1.8" class="led"/></g>
+<text x="272" y="588" class="lbl" text-anchor="middle">Owned by</text>
+<text x="272" y="607" class="lbl" text-anchor="middle">people and</text>
+<text x="272" y="626" class="lbl" text-anchor="middle">companies who</text>
+<text x="272" y="645" class="lbl" text-anchor="middle">connect them</text>
+<text x="226" y="466" class="flowlbl" text-anchor="end">compute</text>
+<text x="226" y="484" class="flowlbl" text-anchor="end">to sell</text>
+<text x="306" y="388" class="flowlbl">earnings</text>
+<text x="306" y="406" class="flowlbl">back</text>
+<circle cx="20" cy="731" r="3.5" class="junc"/>
+<text x="36" y="736" class="eye">COMPUTE · PUBLIC CLOUDS</text>
+<path d="M20 731 C 35.4 731 35.4 765 48 765" class="chain"/>
+<path d="M20 731 C 35.4 731 35.4 793 48 793" class="chain"/>
+<path d="M20 731 C 35.4 731 35.4 821 48 821" class="chain"/>
+<path d="M20 731 C 35.4 731 35.4 849 48 849" class="chain"/>
+<circle cx="48" cy="765" r="9.9" class="halo"/><circle cx="48" cy="765" r="4.5" class="dot"/>
+<text x="62.0" y="770" class="lbl">AWS</text>
+<circle cx="48" cy="793" r="9.9" class="halo"/><circle cx="48" cy="793" r="4.5" class="dot"/>
+<text x="62.0" y="798" class="lbl">Google Cloud</text>
+<circle cx="48" cy="821" r="9.9" class="halo"/><circle cx="48" cy="821" r="4.5" class="dot"/>
+<text x="62.0" y="826" class="lbl">Microsoft Azure</text>
+<circle cx="48" cy="849" r="9.9" class="halo"/><circle cx="48" cy="849" r="4.5" class="dot"/>
+<text x="62.0" y="854" class="lbl">Oracle Cloud</text>
+<circle cx="20" cy="885" r="3.5" class="junc"/>
+<text x="36" y="890" class="eye">COMPUTE · SPECIALIST</text>
+<path d="M20 885 C 35.4 885 35.4 919 48 919" class="chain"/>
+<path d="M20 885 C 35.4 885 35.4 969 48 969" class="chain"/>
+<path d="M20 885 C 35.4 885 35.4 1019 48 1019" class="chain"/>
+<circle cx="48" cy="919" r="9.9" class="halo"/><circle cx="48" cy="919" r="4.5" class="dot"/>
+<text x="62.0" y="924" class="lbl">Akash</text>
+<text x="62.0" y="943" class="sub">containers</text>
+<circle cx="48" cy="969" r="9.9" class="halo"/><circle cx="48" cy="969" r="4.5" class="dot"/>
+<text x="62.0" y="974" class="lbl">Phala</text>
+<text x="62.0" y="993" class="sub">confidential VMs (TEE)</text>
+<circle cx="48" cy="1019" r="9.9" class="halo"/><circle cx="48" cy="1019" r="4.5" class="dot"/>
+<text x="62.0" y="1024" class="lbl">Spheron</text>
+<text x="62.0" y="1043" class="sub">GPU machines</text>
+<circle cx="20" cy="1085" r="3.5" class="junc"/>
+<text x="36" y="1090" class="eye">AI MODEL APIS</text>
+<text x="62" y="1118" class="sub">Language</text>
+<text x="214" y="1118" class="sub">Media</text>
+<path d="M20 1085 C 35.4 1085 35.4 1141 48 1141" class="chain"/>
+<path d="M20 1085 C 35.4 1085 35.4 1167 48 1167" class="chain"/>
+<path d="M20 1085 C 35.4 1085 35.4 1193 48 1193" class="chain"/>
+<path d="M20 1085 C 35.4 1085 35.4 1219 48 1219" class="chain"/>
+<path d="M20 1085 C 35.4 1085 35.4 1245 48 1245" class="chain"/>
+<path d="M20 1085 C 35.4 1085 35.4 1271 48 1271" class="chain"/>
+<path d="M20 1085 C 35.4 1085 35.4 1297 48 1297" class="chain"/>
+<path d="M20 1085 C 50 1085 60 1102 90 1102 H 172 C 182 1102 186 1110 186 1120 V 1180" class="chain"/>
+<path d="M186 1180 C 198.6 1180 198.6 1141 200 1141" class="chain"/>
+<path d="M186 1180 C 198.6 1180 198.6 1167 200 1167" class="chain"/>
+<path d="M186 1180 C 198.6 1180 198.6 1193 200 1193" class="chain"/>
+<path d="M186 1180 C 198.6 1180 198.6 1219 200 1219" class="chain"/>
+<circle cx="186" cy="1180" r="3.5" class="junc"/>
+<circle cx="48" cy="1141" r="9.9" class="halo"/><circle cx="48" cy="1141" r="4.5" class="dot"/>
+<text x="62.0" y="1146" class="lbl">OpenAI</text>
+<circle cx="48" cy="1167" r="9.9" class="halo"/><circle cx="48" cy="1167" r="4.5" class="dot"/>
+<text x="62.0" y="1172" class="lbl">Anthropic</text>
+<circle cx="48" cy="1193" r="9.9" class="halo"/><circle cx="48" cy="1193" r="4.5" class="dot"/>
+<text x="62.0" y="1198" class="lbl">Groq</text>
+<circle cx="48" cy="1219" r="9.9" class="halo"/><circle cx="48" cy="1219" r="4.5" class="dot"/>
+<text x="62.0" y="1224" class="lbl">Together</text>
+<circle cx="48" cy="1245" r="9.9" class="halo"/><circle cx="48" cy="1245" r="4.5" class="dot"/>
+<text x="62.0" y="1250" class="lbl">DeepSeek</text>
+<circle cx="48" cy="1271" r="9.9" class="halo"/><circle cx="48" cy="1271" r="4.5" class="dot"/>
+<text x="62.0" y="1276" class="lbl">OpenRouter</text>
+<circle cx="48" cy="1297" r="9.9" class="halo"/><circle cx="48" cy="1297" r="4.5" class="dot"/>
+<text x="62.0" y="1302" class="lbl">xAI</text>
+<circle cx="200" cy="1141" r="9.9" class="halo"/><circle cx="200" cy="1141" r="4.5" class="dot"/>
+<text x="214.0" y="1146" class="lbl">Stability</text>
+<circle cx="200" cy="1167" r="9.9" class="halo"/><circle cx="200" cy="1167" r="4.5" class="dot"/>
+<text x="214.0" y="1172" class="lbl">ElevenLabs</text>
+<circle cx="200" cy="1193" r="9.9" class="halo"/><circle cx="200" cy="1193" r="4.5" class="dot"/>
+<text x="214.0" y="1198" class="lbl">fal.ai</text>
+<circle cx="200" cy="1219" r="9.9" class="halo"/><circle cx="200" cy="1219" r="4.5" class="dot"/>
+<text x="214.0" y="1224" class="lbl">World Labs</text>
+<circle cx="20" cy="1355" r="3.5" class="junc"/>
+<text x="36" y="1360" class="eye">STORAGE</text>
+<path d="M20 1355 C 35.4 1355 35.4 1389 48 1389" class="chain"/>
+<path d="M20 1355 C 35.4 1355 35.4 1423 48 1423" class="chain"/>
+<path d="M20 1355 C 35.4 1355 35.4 1475 48 1475" class="chain"/>
+<path d="M20 1355 C 35.4 1355 35.4 1529 48 1529" class="chain"/>
+<circle cx="48" cy="1389" r="9.9" class="halo"/><circle cx="48" cy="1389" r="4.5" class="dot"/>
+<text x="62.0" y="1394" class="lbl">IPFS</text>
+<circle cx="48" cy="1423" r="9.9" class="halo"/><circle cx="48" cy="1423" r="4.5" class="dot"/>
+<text x="62.0" y="1428" class="lbl">Filecoin</text>
+<text x="62.0" y="1447" class="sub">via Lighthouse</text>
+<circle cx="48" cy="1475" r="9.9" class="halo"/><circle cx="48" cy="1475" r="4.5" class="dot"/>
+<text x="62.0" y="1480" class="lbl">Arweave</text>
+<text x="62.0" y="1499" class="sub">via ArDrive Turbo</text>
+<circle cx="48" cy="1529" r="9.9" class="halo"/><circle cx="48" cy="1529" r="4.5" class="dot"/>
+<text x="62.0" y="1534" class="lbl">Storj</text>
+<circle cx="276" cy="1500" r="44" class="moat moat-in"/><circle cx="276" cy="1500" r="54" class="moat moat-out"/>
+<g><rect x="256.0" y="1480.0" width="40" height="40" rx="8" class="hub"/><line x1="264.8" y1="1492.0" x2="280.8" y2="1492.0" class="slot"/><circle cx="286.4" cy="1492.0" r="1.8" class="led"/><line x1="264.8" y1="1500.0" x2="280.8" y2="1500.0" class="slot"/><circle cx="286.4" cy="1500.0" r="1.8" class="led"/><line x1="264.8" y1="1508.0" x2="280.8" y2="1508.0" class="slot"/><circle cx="286.4" cy="1508.0" r="1.8" class="led"/></g>
+<text x="276" y="1584" class="lbl" text-anchor="middle">Air-gapped</text>
+<text x="276" y="1603" class="lbl" text-anchor="middle">Inference Hub</text></svg>
