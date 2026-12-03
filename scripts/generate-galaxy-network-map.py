@@ -71,14 +71,14 @@ class SVG:
             g.append(f'<circle cx="{x + size * 0.76:.1f}" cy="{yy:.1f}" r="{size * 0.045:.1f}" class="led"/>')
         self.add('<g>' + ''.join(g) + '</g>')
 
-    def core(self, cx, cy, r, mark_scale, clouds_size, by_size):
+    def core(self, cx, cy, r, mark_scale, clouds_size, by_size, top_k=0.62):
         p = self.p
         self.add(f'<circle cx="{cx}" cy="{cy}" r="{r * 1.9:.0f}" fill="url(#{p}-glow)" class="glow"/>')
         self.add(f'<circle cx="{cx}" cy="{cy}" r="{r * 1.33:.0f}" class="orbit"/>')
         self.add(f'<circle cx="{cx}" cy="{cy}" r="{r * 1.85:.0f}" class="orbit orbit-far"/>')
         self.add(f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#{p}-core)" class="core"/>')
         mw, mh = 35 * mark_scale, 32 * mark_scale
-        top = cy - r * 0.62
+        top = cy - r * top_k
         self.add(f'<path d="{AF_MARK}" fill="{CREAM}" transform="translate({cx - mw / 2:.1f} {top:.1f}) scale({mark_scale})"/>')
         self.text(cx, f'{top + mh + clouds_size * 1.05:.0f}', 'Clouds', 'clouds', 'middle')
         self.add(f'<text x="{cx}" y="{top + mh + clouds_size * 1.05 + by_size * 1.75:.0f}" class="by" '
@@ -329,7 +329,7 @@ def mobile():
     s.link('M238 520 C 236 460 230 410 224 381', delay=0.4, cls='flow-in', marker='arrow-in')
     s.link('M250 352 C 296 390 318 450 318 520', delay=2.8, cls='flow-out', marker='arrow-out')
 
-    s.core(CX, CY, R, 1.3, 28, 13)
+    s.core(CX, CY, R, 1.12, 28, 13, top_k=0.7)
 
     s.text(24, 44, 'WHO COMES IN', 'eye')
     s.text(24, 72, 'People and AI agents', 'big')
@@ -350,8 +350,8 @@ def mobile():
         s.text(272, 588 + 19 * i, t_, 'lbl', 'middle')
     s.text(226, 466, 'compute', 'flowlbl', 'end')
     s.text(226, 484, 'to sell', 'flowlbl', 'end')
-    s.text(306, 388, 'earnings', 'flowlbl')
-    s.text(306, 406, 'back', 'flowlbl')
+    s.text(246, 494, 'earnings', 'flowlbl')
+    s.text(246, 510, 'back', 'flowlbl')
 
     def group(y0, title):
         junction(s, 20, y0 - 5)
