@@ -378,9 +378,9 @@ def desktop():
 
 
 def mobile():
-    s = SVG('afg-m', 360, 1700, (15, 13, 13, 20))
+    s = SVG('afg-m', 360, 1744, (15, 13, 13, 20))
     s.star(330, 214, 14, 0)
-    s.star(318, 1196, 16, 3.4)
+    s.star(318, 1240, 16, 3.4)
     s.star(24, 584, 10, 1.6)
 
     CL, CR, CT, CB = 50, 310, 326, 534
@@ -399,7 +399,7 @@ def mobile():
     s.line(f'M{E[0]} {E[1]} C 222 266 {GATE} 278 {GATE} {RT} V 313 H 38 V {pcy["AI coding plugin"]}')
     for n in pcy:
         s.line(f'M38 {pcy[n]} H 43')
-    s.line(f'M{GATE} {CB} V {RB} C {GATE} 585 {SP} 575 {SP} 610 V 1470')
+    s.line(f'M{GATE} {CB} V {RB} C {GATE} 585 {SP} 575 {SP} 610 V 1514')
     s.line('M120 658 C 120 620 146 580 150 544', 'flow-in', 'arrow-in')
     s.line('M240 658 C 240 610 204 580 200 544', 'flow-in', 'arrow-in')
     s.line('M222 538 C 240 580 318 600 318 652', 'flow-out', 'arrow-out')
@@ -432,9 +432,9 @@ def mobile():
     s.node(*E, big=True)
 
     # hubs
-    s.add('<rect x="40" y="610" width="308" height="210" rx="18" class="band"/>')
-    s.add('<rect x="110" y="806" width="168" height="28" rx="14" class="tab"/>')
-    s.text(194, 825, 'INFERENCE HUBS', 'eye', 'middle')
+    s.add('<rect x="40" y="610" width="308" height="254" rx="18" class="band"/>')
+    s.add('<rect x="110" y="850" width="168" height="28" rx="14" class="tab"/>')
+    s.text(194, 869, 'INFERENCE HUBS', 'eye', 'middle')
     s.hub(120, 680, 40)
     for i, t_ in enumerate(['Owned by', 'Alternate', 'Futures']):
         s.text(120, 728 + 19 * i, t_, 'lbl', 'middle')
@@ -442,30 +442,32 @@ def mobile():
         s.hub(hx, 680, 40)
     for i, t_ in enumerate(['Owned by', 'people and', 'companies who', 'connect them']):
         s.text(272, 728 + 19 * i, t_, 'lbl', 'middle')
-    s.text(222, 634, 'compute', 'flowlbl', 'end')
-    s.text(222, 650, 'to sell', 'flowlbl', 'end')
-    s.text(302, 594, 'earnings', 'flowlbl')
+    # flow key (no room beside the arrows at this width)
+    s.line('M60 806 H 84', 'flow-in', 'arrow-in')
+    s.text(94, 811, 'compute to sell', 'flowlbl')
+    s.line('M60 828 H 84', 'flow-out', 'arrow-out')
+    s.text(94, 833, 'earnings back to owners', 'flowlbl')
 
     def group(y0, title):
         s.junction(SP, y0 - 5)
         s.text(30, y0, title, 'eye')
 
-    y0 = 870
+    y0 = 914
     group(y0, 'COMPUTE · PUBLIC CLOUDS')
     s.fan(SP, y0 - 5, [(42, y0 + 29 + 28 * i) for i in range(4)])
     for i, n in enumerate(['AWS', 'Google Cloud', 'Microsoft Azure', 'Oracle Cloud']):
         s.item(42, y0 + 34 + 28 * i, n, gap=14)
 
-    y0 = 1012
+    y0 = 1056
     group(y0, 'COMPUTE · SPECIALIST')
     s.fan(SP, y0 - 5, [(42, y0 + 29 + 50 * i) for i in range(3)])
     for i, (n, sub) in enumerate([('Phala', 'confidential VMs (TEE)'), ('Spheron', 'GPU machines'), ('Akash', 'containers')]):
         s.item(42, y0 + 34 + 50 * i, n, sub, sub_dy=19, gap=14)
-    s.add('<path d="M112 1141 H 224" class="chain"/><path d="M180 1141 C 200 1141 210 1122 260 1122 C 285 1122 290 1141 294 1141" class="chain"/>')
+    s.add('<path d="M112 1185 H 224" class="chain"/><path d="M180 1185 C 200 1185 210 1166 260 1166 C 285 1166 290 1185 294 1185" class="chain"/>')
     for x in (230, 300):
-        s.add(f'<circle cx="{x}" cy="1141" r="4.5" class="dot" opacity=".7"/>')
+        s.add(f'<circle cx="{x}" cy="1185" r="4.5" class="dot" opacity=".7"/>')
 
-    y0 = 1214
+    y0 = 1258
     group(y0, 'AI MODEL APIS')
     s.text(56, y0 + 28, 'Language', 'sub')
     s.text(214, y0 + 28, 'Media', 'sub')
@@ -479,18 +481,18 @@ def mobile():
     for i, n in enumerate(['Stability', 'ElevenLabs', 'fal.ai']):
         s.item(200, b + 26 * i, n, gap=14)
 
-    y0 = 1470
+    y0 = 1514
     group(y0, 'STORAGE')
     st = [('IPFS', None, 0), ('Filecoin', 'via Lighthouse', 34), ('Arweave', 'via ArDrive Turbo', 86), ('Storj', None, 140)]
     s.fan(SP, y0 - 5, [(42, y0 + 29 + d) for _, _, d in st])
     for n, sub, d in st:
         s.item(42, y0 + 34 + d, n, sub, sub_dy=19, gap=14)
 
-    gx, gy = 276, 1560
+    gx, gy = 276, 1604
     s.add(f'<circle cx="{gx}" cy="{gy}" r="44" class="moat moat-in"/><circle cx="{gx}" cy="{gy}" r="54" class="moat moat-out"/>')
     s.hub(gx, gy, 40)
-    s.text(gx, 1644, 'Air-gapped', 'lbl', 'middle')
-    s.text(gx, 1663, 'Inference Hub', 'lbl', 'middle')
+    s.text(gx, 1688, 'Air-gapped', 'lbl', 'middle')
+    s.text(gx, 1707, 'Inference Hub', 'lbl', 'middle')
 
     # traced requests
     def port_hi(port):
@@ -503,20 +505,20 @@ def mobile():
 
     pl = 'pathLength="100"'
     story_group(s, 0, [port_hi('acc CLI'),
-        f'<path d="{entry("acc CLI")} V 1007 C 28 1007 30 1041 37 1041" {pl} class="trace"/>', target(42, 1041)])
-    s.add('<g class="static-only">'); s.badge(118, 1041, 1); s.add('</g>')
+        f'<path d="{entry("acc CLI")} V 1051 C 28 1051 30 1085 37 1085" {pl} class="trace"/>', target(42, 1085)])
+    s.add('<g class="static-only">'); s.badge(118, 1085, 1); s.add('</g>')
     story_group(s, 1, [port_hi('API'),
-        f'<path d="{entry("API")} V 1209 C 28 1209 30 1291 37 1291" {pl} class="trace"/>', target(42, 1291)])
-    s.add('<g class="static-only">'); s.badge(142, 1291, 2); s.add('</g>')
+        f'<path d="{entry("API")} V 1253 C 28 1253 30 1335 37 1335" {pl} class="trace"/>', target(42, 1335)])
+    s.add('<g class="static-only">'); s.badge(142, 1335, 2); s.add('</g>')
     story_group(s, 2, [port_hi('API'),
-        f'<path d="{entry("API")} V 1007 C 28 1007 30 1141 37 1141 M112 1141 H 221" {pl} class="trace"/>',
-        '<g class="down"><path d="M180 1141 H 221" class="fail"/>'
-        '<circle cx="230" cy="1141" r="8" class="down-c"/><path d="M226.5 1137.5 L233.5 1144.5 M233.5 1137.5 L226.5 1144.5" class="down-x"/>'
-        '<rect x="180" y="1153" width="100" height="22" rx="11" class="down-pill"/>'
-        '<text x="230" y="1168.5" class="down-pill-t" text-anchor="middle">provider down</text></g>',
-        f'<path d="M180 1141 C 200 1141 210 1122 260 1122 C 285 1122 290 1141 293 1141" {pl} class="trace trace-b"/>',
-        '<g class="down">' + target(300, 1141) + '</g>'])
-    s.add('<g class="static-only">'); s.badge(330, 1141, 3); s.add('</g>')
+        f'<path d="{entry("API")} V 1051 C 28 1051 30 1185 37 1185 M112 1185 H 221" {pl} class="trace"/>',
+        '<g class="down"><path d="M180 1185 H 221" class="fail"/>'
+        '<circle cx="230" cy="1185" r="8" class="down-c"/><path d="M226.5 1181.5 L233.5 1188.5 M233.5 1181.5 L226.5 1188.5" class="down-x"/>'
+        '<rect x="180" y="1197" width="100" height="22" rx="11" class="down-pill"/>'
+        '<text x="230" y="1212.5" class="down-pill-t" text-anchor="middle">provider down</text></g>',
+        f'<path d="M180 1185 C 200 1185 210 1166 260 1166 C 285 1166 290 1185 293 1185" {pl} class="trace trace-b"/>',
+        '<g class="down">' + target(300, 1185) + '</g>'])
+    s.add('<g class="static-only">'); s.badge(330, 1185, 3); s.add('</g>')
 
     captions(s, 16, 16, 328, 172, qsize=16)
     return s.render()
