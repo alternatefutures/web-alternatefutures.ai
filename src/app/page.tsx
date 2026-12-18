@@ -1,11 +1,11 @@
 import type { Metadata } from 'next'
 import Homepage from '@/components/homepage/Homepage'
-import { cloudDescription, homepageQuestions } from '@/components/homepage/content'
+import { cloudDescription } from '@/components/homepage/content'
 import './homepage.css'
 
 const SITE_URL = 'https://www.alternatefutures.ai'
 
-const title = 'Distributed AI Infrastructure, GPU & CPU Cloud'
+const title = 'Hybrid-cloud AI infrastructure'
 const description = 'Deploy AI agents, models, and applications across GPU, CPU, and storage providers with Alternate Clouds, the hybrid-cloud platform from Alternate Futures.'
 const socialTitle = `${title} | Alternate Futures`
 const socialImage = {
@@ -60,18 +60,13 @@ const structuredData = {
       inLanguage: 'en-US',
     },
     {
-      '@type': 'FAQPage',
+      '@type': 'WebPage',
       '@id': `${SITE_URL}/#webpage`,
       url: SITE_URL,
       name: socialTitle,
       description,
       isPartOf: { '@id': `${SITE_URL}/#website` },
       about: { '@id': `${SITE_URL}/#alternate-clouds` },
-      mainEntity: homepageQuestions.map(({ question, answer }) => ({
-        '@type': 'Question',
-        name: question,
-        acceptedAnswer: { '@type': 'Answer', text: answer },
-      })),
     },
     {
       '@type': 'Service',
