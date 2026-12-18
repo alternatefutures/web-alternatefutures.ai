@@ -6,10 +6,10 @@ import RequestAccessModal from '@/components/RequestAccessModal'
 import { PlatformDiagram, StateMap } from './Diagrams'
 import Grass from './Grass'
 import CallVines from './CallVines'
-import HeroSky from './HeroSky'
+import Sky from './Sky'
 import { CoreValues, ProblemStory } from './ScrollStories'
 import {
-  audiences, cloudDescription, cloudsUrl, docsUrl, educationUrl, homepageQuestions, industries, products, trackerUrl,
+  audiences, cloudsUrl, docsUrl, educationUrl, industries, products, trackerUrl,
 } from './content'
 
 const navigation = [
@@ -23,7 +23,7 @@ const navigation = [
 
 const capabilities = [
   ['Unified management', 'Deploy websites, applications and AI agent swarms through one interface.'],
-  ['Deterministic execution', 'Agents initiate operations. Native code executes them.'],
+  ['Deterministic execution', 'Agents initiate operations. Native code executes them. No trial-and-error required.'],
   ['Lower overhead', 'Direct integrations reduce token consumption and eliminate per-cloud MCP servers.'],
 ]
 
@@ -101,9 +101,9 @@ export default function Homepage() {
 
         <main id="main-content">
           <section className="v4-hero" aria-labelledby="v4-hero">
-            <HeroSky />
+            <Sky scene="hero" />
             <div className="v4-shell v4-hero-content">
-              <p className="v4-label">Decentralized AI infrastructure</p>
+              <p className="v4-label">Hybrid-cloud AI infrastructure</p>
               <h1 id="v4-hero">Sovereign. Secure. Sustainable.</h1>
               <p>Deploy agents and models on an affordable infrastructure you can trust—without a hyperscaler scraping your data.</p>
               <div className="v4-actions">
@@ -116,6 +116,7 @@ export default function Homepage() {
           <ProblemStory />
 
           <section className="v4-statement" aria-labelledby="v4-statement">
+            <Sky scene="meadow" />
             <div className="v4-shell v4-statement-content">
               <h2 id="v4-statement" data-reveal>AI should enable innovation, not stifle it.</h2>
               <p data-reveal>The future of AI shouldn’t belong to a few. We’re building distributed infrastructure so more teams can run AI on their own terms.</p>
@@ -131,7 +132,7 @@ export default function Homepage() {
               <div className="v4-section-heading" data-reveal>
                 <p className="v4-label">The platform</p>
                 <h2 id="v4-platform">One control plane for hybrid-cloud AI.</h2>
-                <p>{cloudDescription}</p>
+                <p>Clouds deploys websites, apps and AI agent swarms across every kind of capacity, from one CLI and API.</p>
               </div>
               <div className="v4-platform-columns">
                 <PlatformDiagram />
@@ -165,14 +166,24 @@ export default function Homepage() {
                 <h2 id="v4-products">The compute you need, without sacrificing your business or community.</h2>
               </div>
               <div className="v4-product-grid">
-                {products.map(({ label, title, question, deployment, benefits, href }) => (
+                {products.map(({ label, title, question, deployment, emphasizeDeployment, benefits, href }) => (
                   <article key={title} className="v4-product" data-reveal>
                     <p className="v4-label">{label}</p>
                     <h3>{href ? <Link href={href}>{title}</Link> : title}</h3>
                     <p>{question}</p>
                     <dl>
-                      <div><dt className="v4-label">Deployment</dt><dd>{deployment}</dd></div>
-                      <div><dt className="v4-label">Benefits</dt><dd>{benefits}</dd></div>
+                      <div>
+                        <dt className="v4-label">Deployment</dt>
+                        <dd>{emphasizeDeployment ? <strong>{deployment}</strong> : deployment}</dd>
+                      </div>
+                      <div>
+                        <dt className="v4-label">Benefits</dt>
+                        <dd>
+                          {benefits.map((part) => typeof part === 'string'
+                            ? part
+                            : <strong key={part.emphasis}>{part.emphasis}</strong>)}
+                        </dd>
+                      </div>
                     </dl>
                   </article>
                 ))}
@@ -236,23 +247,6 @@ export default function Homepage() {
               <div className="v4-industry-grid">
                 {industries.map(([title, body]) => (
                   <article key={title} data-reveal><h3>{title}</h3><p>{body}</p></article>
-                ))}
-              </div>
-            </div>
-          </section>
-          <section className="v4-section v4-faq" aria-labelledby="v4-faq">
-            <div className="v4-shell v4-faq-layout">
-              <div>
-                <h2 id="v4-faq">Questions about Alternate Clouds</h2>
-                <Link href="/products/clouds">Explore Alternate Clouds</Link>
-                <a href={docsUrl}>Read the deployment docs</a>
-              </div>
-              <div>
-                {homepageQuestions.map(({ question, answer }, index) => (
-                  <details key={question} open={index === 0}>
-                    <summary>{question}</summary>
-                    <p>{answer}</p>
-                  </details>
                 ))}
               </div>
             </div>

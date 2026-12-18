@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import { stateRows } from './content'
 
 const workloads = [
@@ -9,110 +9,97 @@ const workloads = [
 const providers = [
   ['Distributed clouds (DePIN)', 'Decentralized capacity'],
   ['Compute partners & hyperscalers', 'Third-party capacity'],
-  ['AF Pods (Compute Hubs)', 'Shared or dedicated capacity'],
+  ['AF Pods (Compute Hubs)', 'Shared or dedicated capacity, it’s your choice'],
   ['Storage providers', 'Distributed storage'],
-  ['Power storage', 'Solar, geothermal, wind and other sources'],
+  ['Power storage', 'Photovoltaic cells, solar, geothermal, anaerobic digesters, wind'],
 ]
 
-type Connector = { path: string; output: boolean }
+// Coordinates are local to the two connector bands in the 720px Figma diagram.
+// Each starting distance places its pulse at the same spot as the poster frame.
+const incoming = [
+  { image: '/homepage-motion/platform-join-left.svg', x: 169.2, progress: .489 },
+  { image: '/homepage-motion/platform-join-right.svg', x: 550.8, progress: .497 },
+]
+
+const outgoing = [
+  { image: '/homepage-motion/platform-branch-far-left.svg', x: 65.1, progress: .719 },
+  { image: '/homepage-motion/platform-branch-left.svg', x: 212.5, progress: .102 },
+  { image: '/homepage-motion/platform-branch-center.svg', x: 360, progress: .806 },
+  { image: '/homepage-motion/platform-branch-right.svg', x: 507.5, progress: .933 },
+  { image: '/homepage-motion/platform-branch-far-right.svg', x: 654.9, progress: .719 },
+]
+
+function Pulse({ path, duration, progress }: { path: string; duration: number; progress: number }) {
+  return (
+    <g
+      className="v4-diagram-pulse"
+      style={{
+        offsetPath: `path("${path}")`,
+        offsetDistance: `${progress * 100}%`,
+        animationDuration: `${duration}s`,
+        animationDelay: `${-duration * progress}s`,
+      }}
+    >
+      <image href="/homepage-motion/platform-pulse.svg" x="-6.5" y="-6.5" width="13" height="13" />
+    </g>
+  )
+}
 
 export function PlatformDiagram() {
   const diagram = useRef<HTMLElement>(null)
-  const inputs = useRef<HTMLUListElement>(null)
-  const cloud = useRef<HTMLDivElement>(null)
-  const outputs = useRef<HTMLUListElement>(null)
-  const arrowId = useId()
-  const [connectors, setConnectors] = useState<Connector[]>([])
 
   useEffect(() => {
     const figure = diagram.current
-    const inputList = inputs.current
-    const center = cloud.current
-    const outputList = outputs.current
-    if (!figure || !inputList || !center || !outputList) return
-
-    function layout() {
-      if (!figure || !inputList || !center || !outputList) return
-      const origin = figure.getBoundingClientRect()
-      if (!origin.width) return
-      const relative = (element: Element) => {
-        const bounds = element.getBoundingClientRect()
-        return { x: bounds.left - origin.left + bounds.width / 2, top: bounds.top - origin.top, bottom: bounds.bottom - origin.top }
-      }
-
-      const target = relative(center)
-      const incoming = Array.from(inputList.children, (node) => {
-        const from = relative(node)
-        return { path: `M${from.x} ${from.bottom} V${(from.bottom + target.top) / 2} H${target.x} V${target.top}`, output: false }
-      })
-      const destinations = window.matchMedia('(max-width: 620px)').matches ? [outputList] : Array.from(outputList.children)
-      const outgoing = destinations.map((node) => {
-        const to = relative(node)
-        return { path: `M${target.x} ${target.bottom} V${(to.top + target.bottom) / 2} H${to.x} V${to.top - 3}`, output: true }
-      })
-
-      setConnectors([...incoming, ...outgoing])
-    }
-
-    const size = new ResizeObserver(layout)
-    for (const element of [figure, inputList, center, outputList]) size.observe(element)
+    if (!figure) return
     const view = new IntersectionObserver(([entry]) => figure.toggleAttribute('data-diagram-visible', entry.isIntersecting))
     view.observe(figure)
-    layout()
-    return () => {
-      size.disconnect()
-      view.disconnect()
-    }
+    return () => view.disconnect()
   }, [])
 
   return (
-    <figure className="v4-diagram" ref={diagram} data-connected={connectors.length > 0} aria-label="Alternate Clouds deployment architecture">
-      <ul className="v4-diagram-inputs" ref={inputs}>
+    <figure className="v4-diagram" ref={diagram} aria-label="Alternate Clouds deployment architecture">
+      <ul className="v4-diagram-inputs">
         {workloads.map(([title, description]) => (
           <li key={title}><strong>{title}</strong><small>{description}</small></li>
         ))}
       </ul>
-      <div className="v4-diagram-join" aria-hidden="true" />
-      <div className="v4-diagram-cloud" ref={cloud}>
-        <p className="v4-label">Alternate Clouds</p>
+      <svg className="v4-diagram-join" viewBox="0 0 720 44" preserveAspectRatio="none" aria-hidden="true">
+        {incoming.map(({ image, x }) => (
+          <image key={image} href={image} x={Math.min(x, 360) - 1} y=".5" width="192.8" height="44" />
+        ))}
+        {incoming.map(({ x, progress }) => (
+          <Pulse key={x} path={`M${x} .5 V22.5 H360 V44.5`} duration={2.4} progress={progress} />
+        ))}
+      </svg>
+      <div className="v4-diagram-cloud">
+        <p>Alternate Clouds</p>
         <strong>Unified CLI &amp; API</strong>
         <div>
           <strong>Deterministic execution engine</strong>
-          <small>Code-defined operations</small>
+          <small>Code-defined operations · No agentic trial-and-error</small>
         </div>
         <strong>Native provider integrations</strong>
       </div>
-      <div className="v4-diagram-branches" aria-hidden="true" />
-      <ul className="v4-diagram-outputs" ref={outputs}>
+      <div className="v4-diagram-branches">
+        <svg viewBox="0 0 720 80" preserveAspectRatio="none" aria-hidden="true">
+          {outgoing.map(({ image, x }) => (
+            <g key={image}>
+              <image href={image} x={Math.min(x, 360) - 1} y=".1" width={Math.abs(x - 360) + 2} height="78" />
+              <image href="/homepage-motion/platform-arrow.svg" x={x - 6} y="70" width="12" height="10" />
+            </g>
+          ))}
+          {outgoing.map(({ x, progress }) => (
+            <Pulse key={x} path={`M360 .1 V48.1 H${x} V78.1`} duration={3.2} progress={progress} />
+          ))}
+        </svg>
+        <small>No per-provider MCP servers</small>
+      </div>
+      <ul className="v4-diagram-outputs">
         {providers.map(([title, description]) => (
           <li key={title}><strong>{title}</strong><small>{description}</small></li>
         ))}
       </ul>
-      {connectors.length > 0 && (
-        <svg className="v4-diagram-lines" aria-hidden="true">
-          <defs>
-            <marker id={arrowId} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
-              <path d="M0 0L8 4L0 8Z" fill="currentColor" />
-            </marker>
-          </defs>
-          {connectors.map(({ path, output }, index) => (
-            <g key={index}>
-              <path d={path} fill="none" stroke="currentColor" strokeWidth="1.5" markerEnd={output ? `url(#${arrowId})` : undefined} />
-              <circle
-                className="v4-diagram-pulse"
-                r="3"
-                fill="currentColor"
-                style={{
-                  offsetPath: `path("${path}")`,
-                  animationDuration: output ? '3.2s' : '2.4s',
-                  animationDelay: `${index * -.53}s`,
-                }}
-              />
-            </g>
-          ))}
-        </svg>
-      )}
-      <figcaption className="v4-label">Distributed infrastructure network</figcaption>
+      <figcaption>Distributed infrastructure network</figcaption>
     </figure>
   )
 }
