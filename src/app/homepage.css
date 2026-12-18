@@ -145,7 +145,6 @@
   color: var(--v4-blue);
   background: radial-gradient(ellipse 76% 58% at 78% 96%, #f5e7d8 0, transparent 76%), linear-gradient(#c3dcef, #d6e7f1 43%, #e6efed 77%, #edf0e7);
 }
-.v4-statement .v4-sky { opacity: .84; }
 .v4-statement-content { display: grid; justify-items: center; gap: 32px; }
 .v4-statement h2 { max-width: 720px; }
 .v4-statement p { max-width: 820px; text-wrap: balance; font-size: clamp(24px, 3vw, 36px); line-height: 1.15; }
@@ -383,7 +382,7 @@
 
 .v4-audiences { background: var(--v4-cream); }
 .v4-audience-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 30px; }
-.v4-audience-grid article { padding-block: 22px; border-top: 1px solid var(--v4-line); }
+.v4-audience-grid article { padding-bottom: 22px; border-bottom: 1px solid var(--v4-line); }
 .v4-audience-grid article p, .v4-industry-grid article p { margin-top: 12px; }
 .v4-call { position: relative; isolation: isolate; overflow: hidden; background: var(--v4-blue); color: white; text-align: center; }
 .v4-call-vines { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; pointer-events: none; }
