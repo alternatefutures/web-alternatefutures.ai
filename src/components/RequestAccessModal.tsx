@@ -31,22 +31,21 @@ export default function RequestAccessModal({ isOpen, onClose, source = 'request-
     setFormData((current) => ({ ...current, source }))
   }, [source])
 
-  // Prevent body scroll when modal is open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-      document.body.style.position = 'fixed'
-      document.body.style.width = '100%'
-    } else {
-      document.body.style.overflow = ''
-      document.body.style.position = ''
-      document.body.style.width = ''
-    }
+    if (!isOpen) return
+
+    const { style } = document.body
+    const original = { overflow: style.overflow, position: style.position, top: style.top, width: style.width }
+    const scrollY = window.scrollY
+
+    style.overflow = 'hidden'
+    style.position = 'fixed'
+    style.top = `-${scrollY}px`
+    style.width = '100%'
 
     return () => {
-      document.body.style.overflow = ''
-      document.body.style.position = ''
-      document.body.style.width = ''
+      Object.assign(style, original)
+      window.scrollTo({ top: scrollY, behavior: 'instant' })
     }
   }, [isOpen])
 
