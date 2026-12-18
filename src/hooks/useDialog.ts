@@ -1,86 +1,68 @@
 'use client'
 
-import { useEffect, useRef, useCallback } from 'react'
+import { useEffect, useRef } from 'react'
 
 const FOCUSABLE_SELECTOR =
-  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  'a[href], button, textarea, input:not([type="hidden"]), select, [tabindex]'
 
-/**
- * Hook for accessible dialog behavior:
- * - Returns a ref to attach to the dialog container
- * - Traps focus inside the dialog
- * - Handles Escape key to close
- * - Restores focus to the previously focused element on close
- */
-export function useDialog(isOpen: boolean, onClose: () => void) {
-  const dialogRef = useRef<HTMLDivElement>(null)
-  const previousFocusRef = useRef<HTMLElement | null>(null)
+function tabStops(dialog: HTMLElement) {
+  return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(element =>
+    element.tabIndex >= 0 && !element.matches(':disabled') && !element.closest('[hidden], [inert]')
+  )
+}
 
-  // Store the previously-focused element when the dialog opens
+/** Native dialogs make the rest of the document inert. Also support the
+ * existing role="dialog" containers and browsers without showModal(). */
+export function useDialog<T extends HTMLElement = HTMLDivElement>(isOpen: boolean, onClose: () => void) {
+  const dialogRef = useRef<T>(null)
+
   useEffect(() => {
-    if (isOpen) {
-      previousFocusRef.current = document.activeElement as HTMLElement | null
+    const dialog = dialogRef.current
+    if (!isOpen || !dialog) return
+    const previous = document.activeElement
+    const native = typeof HTMLDialogElement !== 'undefined' && dialog instanceof HTMLDialogElement ? dialog : null
+    if (native && typeof native.showModal === 'function') native.showModal()
+    else if (dialog.tagName === 'DIALOG') dialog.setAttribute('open', '')
+    const initial = tabStops(dialog)[0] ?? dialog
+    initial.focus({ preventScroll: true })
 
-      // Focus the first focusable element inside the dialog
-      requestAnimationFrame(() => {
-        const dialog = dialogRef.current
-        if (!dialog) return
-        const firstFocusable = dialog.querySelector<HTMLElement>(FOCUSABLE_SELECTOR)
-        if (firstFocusable) {
-          firstFocusable.focus()
-        } else {
-          // If no focusable children, focus the dialog itself
-          dialog.focus()
-        }
-      })
-    } else if (previousFocusRef.current) {
-      previousFocusRef.current.focus()
-      previousFocusRef.current = null
+    return () => {
+      if (native?.open && typeof native.close === 'function') native.close()
+      else if (dialog.tagName === 'DIALOG') dialog.removeAttribute('open')
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus({ preventScroll: true })
+      }
     }
   }, [isOpen])
 
-  // Escape key handler
   useEffect(() => {
-    if (!isOpen) return
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        e.stopPropagation()
+    const dialog = dialogRef.current
+    if (!isOpen || !dialog) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.defaultPrevented || event.isComposing || !dialog) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        event.stopPropagation()
         onClose()
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      // Recompute on each Tab because validation and success replace controls.
+      const stops = tabStops(dialog)
+      const index = stops.findIndex(element => element === document.activeElement)
+      const focusOutside = !dialog.contains(document.activeElement)
+      if (focusOutside || stops.length < 2 || (event.shiftKey ? index === 0 : index === stops.length - 1)) {
+        event.preventDefault()
+        const next = (event.shiftKey ? stops[stops.length - 1] : stops[0]) ?? dialog
+        next.focus()
       }
     }
+
     document.addEventListener('keydown', handleKeyDown)
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, onClose])
-
-  // Focus trap
-  useEffect(() => {
-    if (!isOpen) return
-    function handleTab(e: KeyboardEvent) {
-      if (e.key !== 'Tab') return
-      const dialog = dialogRef.current
-      if (!dialog) return
-
-      const focusableElements = dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-      if (focusableElements.length === 0) return
-
-      const first = focusableElements[0]
-      const last = focusableElements[focusableElements.length - 1]
-
-      if (e.shiftKey) {
-        if (document.activeElement === first) {
-          e.preventDefault()
-          last.focus()
-        }
-      } else {
-        if (document.activeElement === last) {
-          e.preventDefault()
-          first.focus()
-        }
-      }
-    }
-    document.addEventListener('keydown', handleTab)
-    return () => document.removeEventListener('keydown', handleTab)
-  }, [isOpen])
 
   return dialogRef
 }

@@ -28,7 +28,7 @@ export default function BlogLayout({
   return (
     <div className="blog-page-wrapper">
       <Header activePage="blog" />
-      <main className="blog-main">{children}</main>
+      <main id="main-content" tabIndex={-1} className="blog-main">{children}</main>
       <Footer variant="cream" />
     </div>
   )

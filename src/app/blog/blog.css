@@ -6,16 +6,13 @@
   background-color: var(--color-cream, #F8F5EE);
 }
 
-/* Override the absolute positioning from Footer.css so the footer
-   participates in the flex column and sticks to the viewport bottom */
 .blog-page-wrapper .footer {
-  position: sticky;
-  bottom: 0;
   margin-top: auto;
 }
 
 .blog-main {
   width: 100%;
+  overflow-wrap: anywhere;
   max-width: 1200px;
   margin: 0 auto;
   padding: 40px 30px 80px;
@@ -91,7 +88,8 @@
   flex-direction: column;
 }
 
-.blog-post-card:hover {
+.blog-post-card:hover,
+.blog-post-card:focus-visible {
   transform: translateY(-4px);
   box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 38, 255, 0.2));
 }
@@ -164,8 +162,9 @@
 .blog-post-card-meta {
   font-family: "Instrument Sans", sans-serif;
   font-size: 13px;
-  color: var(--color-text-light-gray, #9CA3AF);
+  color: var(--color-text-gray, #4B5563);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
@@ -179,6 +178,8 @@
 /* Pagination */
 .blog-load-more {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   justify-content: center;
   margin-top: 48px;
 }
@@ -228,6 +229,7 @@
 
 .blog-post-back {
   display: inline-flex;
+  min-height: 32px;
   align-items: center;
   gap: 6px;
   font-family: "Instrument Sans", sans-serif;
@@ -240,7 +242,7 @@
 }
 
 .blog-post-back:hover {
-  opacity: 0.7;
+  text-decoration: underline;
 }
 
 .blog-post-cover {
@@ -258,6 +260,12 @@
   margin-bottom: 16px;
 }
 
+.blog-post-tags a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+
 .blog-post-title {
   font-family: "Instrument Serif", serif;
   font-size: 42px;
@@ -270,7 +278,7 @@
 .blog-post-meta {
   font-family: "Instrument Sans", sans-serif;
   font-size: 14px;
-  color: var(--color-text-light-gray, #9CA3AF);
+  color: var(--color-text-gray, #4B5563);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -325,7 +333,7 @@
 }
 
 .blog-post-content a:hover {
-  opacity: 0.7;
+  text-decoration-thickness: 2px;
 }
 
 .blog-post-content img {
@@ -387,11 +395,11 @@
   border-top: 1px solid var(--color-border, #E5E7EB);
 }
 
-.blog-post-share h3 {
+.blog-post-share h2 {
   font-family: "Instrument Sans", sans-serif;
   font-size: 14px;
   font-weight: 600;
-  color: var(--color-text-light-gray, #9CA3AF);
+  color: var(--color-text-gray, #4B5563);
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin-bottom: 12px;
@@ -408,7 +416,7 @@
   font-weight: 500;
   padding: 8px 16px;
   border-radius: var(--radius-full, 50px);
-  border: 1.5px solid var(--color-border, #E5E7EB);
+  border: 1.5px solid #75716A;
   background: transparent;
   color: var(--color-text-dark, #1F2937);
   text-decoration: none;
@@ -492,4 +500,9 @@
   .blog-post-share-links {
     flex-wrap: wrap;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blog-post-card:hover,
+  .blog-post-card:focus-visible { transform: none; }
 }

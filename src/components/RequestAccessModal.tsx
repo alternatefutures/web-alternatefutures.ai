@@ -1,277 +1,170 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
-import { useDialog } from '@/hooks/useDialog'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useDialog } from '../hooks/useDialog'
+import {
+  MARKETING_CONSENT_TEXT, MARKETING_CONSENT_VERSION, limits, isValidEmail,
+  type RequestField, type RequestSource,
+} from '../app/api/request-access/form'
 import './RequestAccessModal.css'
 
 interface RequestAccessModalProps {
   isOpen: boolean
   onClose: () => void
-  source?: 'request-access' | 'get-in-touch'
+  source?: RequestSource
 }
 
-export default function RequestAccessModal({ isOpen, onClose, source = 'request-access' }: RequestAccessModalProps) {
-  const dialogRef = useDialog(isOpen, onClose)
-  const [formData, setFormData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    workType: '',
-    workTypeOther: '',
-    github: '',
-    projectLink: '',
-    socialPlatform: 'twitter',
-    socialLink: '',
-    source: source
-  })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
+const fieldErrors = {
+  name: `Use a name of up to ${limits.name} characters.`,
+  email: 'Enter a valid email address, such as jane@example.com.',
+  message: `Use up to ${limits.message} characters in your message.`,
+}
+
+function RequestForm({ source }: { source: RequestSource }) {
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [invalid, setInvalid] = useState<RequestField>()
+  const form = useRef<HTMLFormElement>(null)
+  const confirmation = useRef<HTMLParagraphElement>(null)
+  const failure = useRef<HTMLParagraphElement>(null)
+  const sending = status === 'sending'
 
   useEffect(() => {
-    setFormData((current) => ({ ...current, source }))
-  }, [source])
+    if (status === 'sent') confirmation.current?.focus()
+    if (status === 'error') failure.current?.focus()
+    if (invalid) form.current?.querySelector<HTMLElement>(`[name="${invalid}"]`)?.focus()
+  }, [status, invalid])
 
-  useEffect(() => {
-    if (!isOpen) return
-
-    const { style } = document.body
-    const original = { overflow: style.overflow, position: style.position, top: style.top, width: style.width }
-    const scrollY = window.scrollY
-
-    style.overflow = 'hidden'
-    style.position = 'fixed'
-    style.top = `-${scrollY}px`
-    style.width = '100%'
-
-    return () => {
-      Object.assign(style, original)
-      window.scrollTo({ top: scrollY, behavior: 'instant' })
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (sending) return
+    const values = new FormData(event.currentTarget)
+    const email = String(values.get('email') ?? '').trim()
+    const name = String(values.get('name') ?? '').trim()
+    const message = String(values.get('message') ?? '').trim()
+    const marketingConsent = values.has('marketingConsent')
+    if (!isValidEmail(email)) {
+      setStatus('idle')
+      setInvalid('email')
+      form.current?.querySelector<HTMLInputElement>('input[type="email"]')?.focus()
+      return
     }
-  }, [isOpen])
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
-    setSubmitStatus('idle')
-
+    setInvalid(undefined)
+    setStatus('sending')
     try {
       const response = await fetch('/api/request-access', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email, source, name: name || undefined, message: message || undefined,
+          marketingConsent, consentVersion: marketingConsent ? MARKETING_CONSENT_VERSION : undefined,
+        }),
       })
-
-      if (!response.ok) {
-        throw new Error('Failed to submit request')
+      const result = await response.json()
+      if (response.ok && result.success === true) {
+        setStatus('sent')
+      } else if (response.status === 400 && Object.hasOwn(fieldErrors, result.field)) {
+        setInvalid(result.field)
+        setStatus('idle')
+      } else {
+        setStatus('error')
       }
-
-      setSubmitStatus('success')
-
-      // Reset form after successful submission
-      setTimeout(() => {
-        setFormData({
-          firstName: '',
-          lastName: '',
-          email: '',
-          workType: '',
-          workTypeOther: '',
-          github: '',
-          projectLink: '',
-          socialPlatform: 'twitter',
-          socialLink: '',
-          source: source
-        })
-        setSubmitStatus('idle')
-        onClose()
-      }, 2000)
-    } catch (error) {
-      console.error('Error submitting form:', error)
-      setSubmitStatus('error')
-    } finally {
-      setIsSubmitting(false)
+    } catch {
+      setStatus('error')
     }
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    })
+  function validation(field: RequestField) {
+    return {
+      'aria-invalid': invalid === field || undefined,
+      'aria-describedby': invalid === field ? 'request-field-error' : undefined,
+      onChange: () => { if (invalid === field) setInvalid(undefined) },
+    }
   }
+
+  if (status === 'sent') {
+    return (
+      <p className="status-message success" tabIndex={-1} role="status" ref={confirmation}>
+        We received your request. Our team will follow up by email.
+      </p>
+    )
+  }
+
+  const error = invalid && <p id="request-field-error" className="field-error" role="alert">{fieldErrors[invalid]}</p>
+  return (
+    <form ref={form} className="modal-form" onSubmit={submit} noValidate aria-busy={sending}>
+      <div className="form-group">
+        <label htmlFor="request-email">Email (required)</label>
+        <input id="request-email" type="email" name="email" autoComplete="email" required
+          maxLength={limits.email} readOnly={sending} {...validation('email')} />
+        {invalid === 'email' && error}
+      </div>
+      <div className="form-group">
+        <label htmlFor="request-name">Name (optional)</label>
+        <input id="request-name" name="name" autoComplete="name"
+          maxLength={limits.name} readOnly={sending} {...validation('name')} />
+        {invalid === 'name' && error}
+      </div>
+      <div className="form-group">
+        <label htmlFor="request-message">How can we help? (optional)</label>
+        <textarea id="request-message" name="message" rows={3}
+          maxLength={limits.message} readOnly={sending} {...validation('message')}
+          aria-describedby={invalid === 'message' ? 'request-hint request-field-error' : 'request-hint'} />
+        <p id="request-hint">Please leave out passwords and sensitive details.</p>
+        {invalid === 'message' && error}
+      </div>
+      <label className="request-opt-in">
+        <input name="marketingConsent" type="checkbox" autoComplete="off" disabled={sending} />
+        <span>{MARKETING_CONSENT_TEXT} (Optional)</span>
+      </label>
+      <p className="request-privacy">
+        We use your details to respond to your request.{' '}
+        <a href="/privacy" target="_blank" rel="noopener noreferrer">Privacy policy (opens in a new tab)</a>
+      </p>
+      {status === 'error' && (
+        <p className="status-message error" role="alert" ref={failure} tabIndex={-1}>
+          We couldn’t confirm your request. Try again or email{' '}
+          <a href="mailto:system@alternatefutures.ai">system@alternatefutures.ai</a>.
+        </p>
+      )}
+      <button type="submit" className="submit-button" aria-disabled={sending} aria-live="polite">
+        {sending ? 'Sending…' : 'Submit request'}
+      </button>
+    </form>
+  )
+}
+
+export default function RequestAccessModal({ isOpen, onClose, source = 'request-access' }: RequestAccessModalProps) {
+  const dialogRef = useDialog<HTMLDialogElement>(isOpen, onClose)
+
+  useEffect(() => {
+    if (!isOpen) return
+    const { style } = document.body
+    const original = { overflow: style.overflow, position: style.position, top: style.top, width: style.width }
+    const scrollY = window.scrollY
+    Object.assign(style, { overflow: 'hidden', position: 'fixed', top: `-${scrollY}px`, width: '100%' })
+    return () => {
+      Object.assign(style, original)
+      if (scrollY) window.scrollTo({ top: scrollY, behavior: 'instant' })
+    }
+  }, [isOpen])
 
   if (!isOpen) return null
 
   return (
-    <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="request-access-title" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Close modal">
+    <dialog className="modal-overlay" ref={dialogRef} role="dialog" aria-modal="true"
+      aria-labelledby="request-access-title"
+      onCancel={event => { event.preventDefault(); onClose() }}
+      onClick={event => { if (event.target === event.currentTarget) onClose() }}>
+      <div className="modal-content">
+        <button className="modal-close" type="button" onClick={onClose} aria-label="Close dialog">
           ×
         </button>
-
         <h2 className="modal-title" id="request-access-title">
-          {source === 'get-in-touch' ? 'Talk with Alternate Futures' : 'Request Access'}
+          {source === 'get-in-touch' ? 'Talk with Alternate Futures' : 'Request access'}
         </h2>
-        <p className="modal-subtitle">
-          {source === 'get-in-touch'
-            ? 'Tell us what you are building and where you need help.'
-            : "Fill out the form below and we'll get back to you soon."}
-        </p>
-
-        <form onSubmit={handleSubmit} className="modal-form">
-          <div className="form-group">
-            <label htmlFor="firstName">
-              First Name <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              id="firstName"
-              name="firstName"
-              value={formData.firstName}
-              onChange={handleChange}
-              required
-              placeholder="Jane"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="lastName">
-              Last Name <span className="required">*</span>
-            </label>
-            <input
-              type="text"
-              id="lastName"
-              name="lastName"
-              value={formData.lastName}
-              onChange={handleChange}
-              required
-              placeholder="Doe"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="email">
-              Email <span className="required">*</span>
-            </label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              placeholder="you@example.com"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="workType">
-              Type of work <span className="required">*</span>
-            </label>
-            <select
-              id="workType"
-              name="workType"
-              value={formData.workType}
-              onChange={handleChange}
-              required
-            >
-              <option value="">Select...</option>
-              <option value="development">Development</option>
-              <option value="design">Design</option>
-              <option value="product">Product</option>
-              <option value="marketing">Marketing</option>
-              <option value="research">Research</option>
-              <option value="other">Other</option>
-            </select>
-          </div>
-
-          {formData.workType === 'other' && (
-            <div className="form-group">
-              <label htmlFor="workTypeOther">
-                Please specify <span className="required">*</span>
-              </label>
-              <input
-                type="text"
-                id="workTypeOther"
-                name="workTypeOther"
-                value={formData.workTypeOther}
-                onChange={handleChange}
-                required
-                placeholder="Enter your type of work"
-              />
-            </div>
-          )}
-
-          <div className="form-group">
-            <label htmlFor="github">GitHub (optional)</label>
-            <input
-              type="text"
-              id="github"
-              name="github"
-              value={formData.github}
-              onChange={handleChange}
-              placeholder="github.com/username"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="projectLink">Link to project (optional)</label>
-            <input
-              type="text"
-              id="projectLink"
-              name="projectLink"
-              value={formData.projectLink}
-              onChange={handleChange}
-              placeholder="yourproject.com"
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="socialLink">Social link (optional)</label>
-            <div className="social-input-group">
-              <select
-                name="socialPlatform"
-                value={formData.socialPlatform}
-                onChange={handleChange}
-                className="social-platform-select"
-              >
-                <option value="twitter">Twitter/X</option>
-                <option value="linkedin">LinkedIn</option>
-                <option value="instagram">Instagram</option>
-                <option value="threads">Threads</option>
-                <option value="bluesky">Bluesky</option>
-                <option value="website">Website</option>
-              </select>
-              <input
-                type="text"
-                id="socialLink"
-                name="socialLink"
-                value={formData.socialLink}
-                onChange={handleChange}
-                placeholder="twitter.com/username"
-                className="social-link-input"
-              />
-            </div>
-          </div>
-
-          {submitStatus === 'success' && (
-            <div className="status-message success">
-              ✓ Request submitted successfully! We'll be in touch soon.
-            </div>
-          )}
-
-          {submitStatus === 'error' && (
-            <div className="status-message error">
-              ✗ Failed to submit request. Please try again.
-            </div>
-          )}
-
-          <button type="submit" className="submit-button" disabled={isSubmitting}>
-            {isSubmitting ? 'Submitting...' : 'Submit Request'}
-          </button>
-        </form>
+        <RequestForm key={source} source={source} />
       </div>
-    </div>
+    </dialog>
   )
 }

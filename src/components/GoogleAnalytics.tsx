@@ -1,113 +1,95 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import { usePathname, useSearchParams } from 'next/navigation'
+import { useEffect, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 
-export const ANALYTICS_CONSENT_KEY = 'af-analytics-consent-v2'
+export const ANALYTICS_CONSENT_KEY = 'af-analytics-consent-v3'
 export const ANALYTICS_CONSENT_EVENT = 'af:analytics-consent'
-export const ANALYTICS_CONSENT_VERSION = '2026-09-25'
+export const ANALYTICS_CONSENT_VERSION = '2026-12-18'
 
 const MEASUREMENT_ID = 'G-2PDRFVML9M'
-const CONSENT_MAX_AGE_SECONDS = 60 * 60 * 24 * 180
-const LEGACY_CONSENT_KEY = 'af-analytics-consent-v1'
-const SAFE_QUERY_PARAMETERS = new Set([
-  'page',
-  'ref',
-  'tag',
-  'utm_campaign',
-  'utm_content',
-  'utm_medium',
-  'utm_source',
-  'utm_term',
+const CONSENT_MAX_AGE_SECONDS = 180 * 24 * 60 * 60
+const PUBLIC_PAGES = new Set([
+  '/', '/blog', '/consulting', '/products', '/products/answerready', '/products/clouds', '/status', '/terms',
 ])
 
 export type ConsentChoice = 'accepted' | 'declined'
-
-type ConsentRecord = {
-  choice: ConsentChoice
-  updatedAt: string
-  version: string
-}
+type ConsentStatus = ConsentChoice | 'unavailable' | null | undefined
 
 declare global {
   interface Window {
-    dataLayer: unknown[][]
+    dataLayer: Array<ArrayLike<unknown>>
     gtag?: (...args: unknown[]) => void
   }
 }
 
-let analyticsLoadPromise: Promise<void> | null = null
-let lastTrackedUrl = ''
-
 export function isAnalyticsEligiblePath(pathname: string) {
-  return !pathname.startsWith('/admin') && pathname !== '/login'
+  return PUBLIC_PAGES.has(pathname) || /^\/blog\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(pathname)
 }
 
-export function shouldEnableAnalytics(
-  pathname: string,
-  consent: ConsentChoice | null | undefined,
-) {
+export function shouldEnableAnalytics(pathname: string, consent: ConsentStatus) {
   return isAnalyticsEligiblePath(pathname) && consent === 'accepted'
 }
 
-export function getAnalyticsPagePath(pathname: string, search: string) {
-  const source = new URLSearchParams(search)
-  const safe = new URLSearchParams()
+function cookieNames() {
+  try {
+    return document.cookie.split(/;\s*/).map((cookie) => cookie.split('=')[0])
+  } catch {
+    return []
+  }
+}
 
-  source.forEach((value, key) => {
-    if (SAFE_QUERY_PARAMETERS.has(key)) safe.append(key, value)
-  })
+function setCookie(name: string, value: string, seconds: number, domain = '') {
+  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
+  try {
+    document.cookie = `${name}=${value}; Path=/; Max-Age=${seconds}; SameSite=Lax${secure}${domain}`
+  } catch {
+    // A locked-down browser may block cookie reads and writes.
+  }
+}
 
-  const query = safe.toString()
-  return query ? `${pathname}?${query}` : pathname
+// Keep one expiring preference. Never fall back to an undated or superseded grant.
+function readReceipt() {
+  try {
+    const key = `${ANALYTICS_CONSENT_KEY}=`
+    const matches = document.cookie.split(/;\s*/).filter((cookie) => cookie.startsWith(key))
+    if (matches.length !== 1) return null
+    const [version, timestamp, choice, extra] = matches[0].slice(key.length).split('.')
+    if (version !== ANALYTICS_CONSENT_VERSION || !/^\d{13}$/.test(timestamp) || extra !== undefined) return null
+    if (choice !== 'accepted' && choice !== 'declined') return null
+    const age = Date.now() - Number(timestamp)
+    const remaining = CONSENT_MAX_AGE_SECONDS * 1000 - age
+    if (age < 0 || remaining <= 0) return null
+    return { choice, remaining } as const
+  } catch {
+    return null
+  }
 }
 
 export function readAnalyticsConsent(): ConsentChoice | null {
-  try {
-    const saved = window.localStorage?.getItem(ANALYTICS_CONSENT_KEY)
-    if (saved === 'accepted' || saved === 'declined') return saved
-    if (saved) {
-      const record = JSON.parse(saved) as Partial<ConsentRecord>
-      if (
-        record.version === ANALYTICS_CONSENT_VERSION &&
-        (record.choice === 'accepted' || record.choice === 'declined')
-      ) {
-        return record.choice
-      }
-    }
-  } catch {
-    // Some privacy modes disable localStorage; the essential preference cookie is the fallback.
-  }
-
-  const cookieChoice = document.cookie
-    .split('; ')
-    .find((cookie) => cookie.startsWith(`${ANALYTICS_CONSENT_KEY}=`))
-    ?.split('=')[1]
-
-  return cookieChoice === 'accepted' || cookieChoice === 'declined' ? cookieChoice : null
+  return readReceipt()?.choice ?? null
 }
 
-function analyticsCookieDomain() {
-  const hostname = window.location.hostname
-  return hostname === 'alternatefutures.ai' || hostname.endsWith('.alternatefutures.ai')
-    ? '; Domain=.alternatefutures.ai'
-    : ''
+function retireLegacyPreferences() {
+  for (const key of ['af-analytics-consent-v1', 'af-analytics-consent-v2']) {
+    if (cookieNames().includes(key)) setCookie(key, '', 0)
+    try {
+      window.localStorage.removeItem(key)
+    } catch {
+      // Unavailable legacy storage is never consulted for consent.
+    }
+  }
 }
 
 export function clearGoogleAnalyticsCookies() {
-  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
-  const cookieNames = document.cookie
-    .split('; ')
-    .map((cookie) => cookie.split('=')[0])
-    .filter((name) => name === '_ga' || name.startsWith('_ga_'))
-
-  cookieNames.forEach((name) => {
-    document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax${secure}`
-    const domain = analyticsCookieDomain()
-    if (domain) {
-      document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax${secure}${domain}`
+  const host = window.location.hostname
+  for (const name of cookieNames()) {
+    if (name !== '_ga' && !name.startsWith('_ga_')) continue
+    setCookie(name, '', 0)
+    if (host.endsWith('.alternatefutures.ai')) {
+      setCookie(name, '', 0, '; Domain=alternatefutures.ai')
     }
-  })
+  }
 }
 
 function setAnalyticsDisabled(disabled: boolean) {
@@ -115,189 +97,185 @@ function setAnalyticsDisabled(disabled: boolean) {
   analyticsWindow[`ga-disable-${MEASUREMENT_ID}`] = disabled
 }
 
-function loadGoogleAnalytics(): Promise<void> {
-  if (analyticsLoadPromise) return analyticsLoadPromise
+function unloadAnalytics() {
+  // Block hits and writes synchronously, including during unload. Sending a consent
+  // update to a running tag could itself generate an unwanted cookieless ping.
+  setAnalyticsDisabled(true)
+  const script = document.querySelector<HTMLScriptElement>(`script[data-af-analytics="${MEASUREMENT_ID}"]`)
+  if (script) {
+    script.onload = null
+    script.remove()
+    if (script.dataset.loaded) {
+      window.gtag = undefined
+      if (window.dataLayer) window.dataLayer.length = 0
+      // The request form opens the privacy notice in a separate tab. Stop
+      // tracking immediately without discarding a message being composed here.
+      const dialog = document.querySelector('dialog[open]')
+      if (dialog) dialog.addEventListener('close', () => window.location.reload(), { once: true })
+      else window.location.reload()
+    }
+  }
+}
 
-  const pendingLoad = new Promise<void>((resolve, reject) => {
+function stopAnalytics() {
+  setAnalyticsDisabled(true)
+  clearGoogleAnalyticsCookies()
+  unloadAnalytics()
+}
+
+function preferenceChannel() {
+  try {
+    return new window.BroadcastChannel(ANALYTICS_CONSENT_EVENT)
+  } catch {
+    // Focus, visibility and page restoration still synchronize restricted tabs.
+    return null
+  }
+}
+
+let preferenceUnavailable = false
+
+export function saveAnalyticsConsent(choice: ConsentChoice) {
+  if (choice === 'declined') setAnalyticsDisabled(true)
+  const value = `${ANALYTICS_CONSENT_VERSION}.${Date.now()}.${choice}`
+  setCookie(ANALYTICS_CONSENT_KEY, value, CONSENT_MAX_AGE_SECONDS)
+  preferenceUnavailable = readAnalyticsConsent() !== choice
+  if (preferenceUnavailable) setCookie(ANALYTICS_CONSENT_KEY, '', 0)
+  if (choice === 'declined' || preferenceUnavailable) stopAnalytics()
+  window.dispatchEvent(new Event(ANALYTICS_CONSENT_EVENT))
+  const channel = preferenceChannel()
+  channel?.postMessage('refresh')
+  channel?.close()
+}
+
+export function useAnalyticsConsent() {
+  const [choice, setChoice] = useState<ConsentStatus>(undefined)
+
+  useEffect(() => {
+    let timer: number
+    const refresh = () => {
+      window.clearTimeout(timer)
+      const receipt = readReceipt()
+      if (preferenceUnavailable || receipt?.choice !== 'accepted') stopAnalytics()
+      setChoice(preferenceUnavailable ? 'unavailable' : receipt?.choice ?? null)
+      // Browsers clamp timeouts longer than about 24.8 days.
+      if (receipt) timer = window.setTimeout(refresh, Math.min(receipt.remaining, 2_147_483_647))
+    }
+    const channel = preferenceChannel()
+    if (channel) channel.onmessage = refresh
+    refresh()
+    window.addEventListener(ANALYTICS_CONSENT_EVENT, refresh)
+    window.addEventListener('pageshow', refresh)
+    window.addEventListener('focus', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.clearTimeout(timer)
+      channel?.close()
+      window.removeEventListener(ANALYTICS_CONSENT_EVENT, refresh)
+      window.removeEventListener('pageshow', refresh)
+      window.removeEventListener('focus', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+
+  return choice
+}
+
+function trackPage(pathname: string) {
+  const receipt = readReceipt()
+  if (preferenceUnavailable || receipt?.choice !== 'accepted' || window.location.pathname !== pathname) return
+  setAnalyticsDisabled(false)
+  const page = { page_location: window.location.origin + pathname, page_path: pathname, page_referrer: '' }
+  if (!window.gtag) {
     window.dataLayer = window.dataLayer || []
-    window.gtag = window.gtag || ((...args: unknown[]) => window.dataLayer.push(args))
-
+    // gtag.js expects the command queue to contain arguments objects.
+    window.gtag = function () { window.dataLayer.push(arguments) }
     window.gtag('consent', 'default', {
-      analytics_storage: 'denied',
+      analytics_storage: 'granted',
       ad_storage: 'denied',
       ad_user_data: 'denied',
       ad_personalization: 'denied',
     })
-
-    const existingScript = document.querySelector<HTMLScriptElement>(
-      `script[data-af-analytics="${MEASUREMENT_ID}"]`,
-    )
-
-    const configure = () => {
-      window.gtag?.('js', new Date())
-      window.gtag?.('config', MEASUREMENT_ID, {
-        send_page_view: false,
-        allow_google_signals: false,
-        allow_ad_personalization_signals: false,
-        anonymize_ip: true,
-        cookie_expires: CONSENT_MAX_AGE_SECONDS,
-      })
-      resolve()
-    }
-
-    if (existingScript) {
-      configure()
-      return
-    }
-
-    const script = document.createElement('script')
-    script.async = true
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
-    script.dataset.afAnalytics = MEASUREMENT_ID
-    script.addEventListener('load', configure, { once: true })
-    script.addEventListener(
-      'error',
-      () => {
-        script.remove()
-        reject(new Error('Google Analytics failed to load'))
-      },
-      { once: true },
-    )
-    document.head.appendChild(script)
-  })
-
-  analyticsLoadPromise = pendingLoad.catch((error) => {
-    analyticsLoadPromise = null
-    throw error
-  })
-
-  return analyticsLoadPromise
-}
-
-export function saveAnalyticsConsent(choice: ConsentChoice) {
-  const record: ConsentRecord = {
-    choice,
-    updatedAt: new Date().toISOString(),
-    version: ANALYTICS_CONSENT_VERSION,
+    window.gtag('js', new Date())
+    window.gtag('config', MEASUREMENT_ID, {
+      ...page,
+      send_page_view: false,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      cookie_domain: window.location.hostname,
+      cookie_expires: Math.max(1, Math.floor(receipt.remaining / 1000)),
+      cookie_update: false,
+    })
   }
-
-  try {
-    window.localStorage?.removeItem(LEGACY_CONSENT_KEY)
-    window.localStorage?.setItem(ANALYTICS_CONSENT_KEY, JSON.stringify(record))
-  } catch {
-    // The cookie below keeps the choice durable when localStorage is unavailable.
-  }
-
-  const secure = window.location.protocol === 'https:' ? '; Secure' : ''
-  document.cookie = `${LEGACY_CONSENT_KEY}=; Max-Age=0; Path=/; SameSite=Lax${secure}`
-  document.cookie = `${ANALYTICS_CONSENT_KEY}=${choice}; Max-Age=${CONSENT_MAX_AGE_SECONDS}; Path=/; SameSite=Lax${secure}`
-  if (choice === 'declined') clearGoogleAnalyticsCookies()
-  window.dispatchEvent(new CustomEvent(ANALYTICS_CONSENT_EVENT, { detail: choice }))
+  window.gtag('event', 'page_view', page)
 }
 
 export default function GoogleAnalytics() {
   const pathname = usePathname()
-  const searchParams = useSearchParams()
-  const queryString = searchParams.toString()
-  const [consent, setConsent] = useState<ConsentChoice | null | undefined>(undefined)
-  const analyticsEligible = isAnalyticsEligiblePath(pathname)
-  const showConsentBanner = analyticsEligible && pathname !== '/privacy'
+  const choice = useAnalyticsConsent()
+  const banner = useRef<HTMLElement>(null)
+  const showBanner = isAnalyticsEligiblePath(pathname) && choice === null
+
+  useEffect(retireLegacyPreferences, [])
 
   useEffect(() => {
-    const readConsent = () => {
-      setConsent(readAnalyticsConsent())
-    }
-
-    const handleConsent = (event: Event) => {
-      const choice = (event as CustomEvent<ConsentChoice>).detail
-      setConsent(choice)
-    }
-
-    readConsent()
-    window.addEventListener('storage', readConsent)
-    window.addEventListener(ANALYTICS_CONSENT_EVENT, handleConsent)
-
-    return () => {
-      window.removeEventListener('storage', readConsent)
-      window.removeEventListener(ANALYTICS_CONSENT_EVENT, handleConsent)
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!shouldEnableAnalytics(pathname, consent)) {
-      setAnalyticsDisabled(true)
-      window.gtag?.('consent', 'update', {
-        analytics_storage: 'denied',
-        ad_storage: 'denied',
-        ad_user_data: 'denied',
-        ad_personalization: 'denied',
-      })
-      if (consent === 'declined') clearGoogleAnalyticsCookies()
-      lastTrackedUrl = ''
+    setAnalyticsDisabled(true)
+    if (!isAnalyticsEligiblePath(pathname)) {
+      // Client-side navigation must not carry a running tag into a private page.
+      unloadAnalytics()
       return
     }
+    if (!shouldEnableAnalytics(pathname, choice) || window.location.pathname !== pathname ||
+      readAnalyticsConsent() !== 'accepted') return
 
-    let cancelled = false
-
-    void loadGoogleAnalytics()
-      .then(() => {
-        const latestPathname = window.location.pathname
-        const latestConsent = readAnalyticsConsent()
-
-        if (cancelled || !shouldEnableAnalytics(latestPathname, latestConsent)) {
-          setAnalyticsDisabled(true)
-          window.gtag?.('consent', 'update', { analytics_storage: 'denied' })
-          lastTrackedUrl = ''
-          return
-        }
-
-        setAnalyticsDisabled(false)
-        window.gtag?.('consent', 'update', {
-          analytics_storage: 'granted',
-          ad_storage: 'denied',
-          ad_user_data: 'denied',
-          ad_personalization: 'denied',
-        })
-
-        const pagePath = getAnalyticsPagePath(window.location.pathname, window.location.search)
-        if (lastTrackedUrl === pagePath) return
-
-        lastTrackedUrl = pagePath
-        window.gtag?.('event', 'page_view', {
-          page_location: new URL(pagePath, window.location.origin).toString(),
-          page_path: pagePath,
-          page_title: document.title,
-        })
-      })
-      .catch(() => {
-        // Analytics is intentionally non-essential; the site remains fully functional if blocked.
-      })
-
-    return () => {
-      cancelled = true
+    if (window.gtag) {
+      trackPage(pathname)
+    } else {
+      const script = document.createElement('script')
+      script.async = true
+      script.referrerPolicy = 'no-referrer'
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`
+      script.dataset.afAnalytics = MEASUREMENT_ID
+      script.onerror = () => script.remove()
+      script.onload = () => {
+        script.dataset.loaded = 'true'
+        trackPage(pathname)
+      }
+      document.head.appendChild(script)
+      return () => {
+        setAnalyticsDisabled(true)
+        script.onload = null
+        if (!script.dataset.loaded) script.remove()
+      }
     }
-  }, [analyticsEligible, consent, pathname, queryString])
+    return () => setAnalyticsDisabled(true)
+  }, [pathname, choice])
 
-  if (consent !== null || !showConsentBanner) return null
+  useEffect(() => {
+    if (!showBanner) return
+    const avoidFocus = (event: FocusEvent) => {
+      const panel = banner.current
+      if (!panel || !(event.target instanceof HTMLElement) || panel.contains(event.target)) return
+      const target = event.target.getBoundingClientRect()
+      const box = panel.getBoundingClientRect()
+      if (target.bottom > box.top && target.top < box.bottom) panel.toggleAttribute('data-at-top')
+    }
+    document.addEventListener('focusin', avoidFocus)
+    return () => document.removeEventListener('focusin', avoidFocus)
+  }, [showBanner])
 
+  if (!showBanner) return null
   return (
-    <aside className="analytics-consent" aria-labelledby="analytics-consent-title">
+    <aside ref={banner} className="analytics-consent" aria-labelledby="analytics-consent-title">
       <div className="analytics-consent__copy">
-        <p className="analytics-consent__eyebrow">YOUR PRIVACY, YOUR CHOICE</p>
-        <h2 id="analytics-consent-title">Help us build what people need.</h2>
+        <h2 id="analytics-consent-title">Optional analytics</h2>
         <p>
-          Optional analytics show us which pages are useful and how people find Alternate Futures.
-          We do not use this data for advertising.
+          Use Google Analytics cookies to measure page visits? Analytics stays off until you accept.
         </p>
-        <a href="/privacy">Read our privacy policy</a>
+        <a href="/privacy#privacy-choices">Privacy and cookie settings</a>
       </div>
       <div className="analytics-consent__actions">
-        <button type="button" className="analytics-consent__accept" onClick={() => saveAnalyticsConsent('accepted')}>
-          Accept analytics
-        </button>
-        <button type="button" className="analytics-consent__decline" onClick={() => saveAnalyticsConsent('declined')}>
-          Decline analytics
-        </button>
+        <button type="button" onClick={() => saveAnalyticsConsent('accepted')}>Accept analytics</button>
+        <button type="button" onClick={() => saveAnalyticsConsent('declined')}>Decline analytics</button>
       </div>
     </aside>
   )

@@ -115,7 +115,6 @@ export const metadata: Metadata = {
 export const viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 5,
 }
 
 export default function RootLayout({
@@ -134,10 +133,10 @@ export default function RootLayout({
         <link rel="preload" href="/assets/logo.svg" as="image" />
       </head>
       <body>
-        {children}
         <Suspense fallback={null}>
           <GoogleAnalytics />
         </Suspense>
+        {children}
       </body>
     </html>
   )

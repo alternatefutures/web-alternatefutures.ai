@@ -147,6 +147,8 @@ export function StateMap() {
       <figcaption>
         <span data-tier="high">Most local measures: Ohio 103, Michigan 103, Georgia 71, New Jersey 69</span>
         <span data-tier="pause">Statewide permit pause: New York, Oregon</span>
+        <span data-tier="inactive">No active measures: Alaska, Hawaii, West Virginia, Wyoming</span>
+        <span data-tier="active">Active measures in all other states</span>
       </figcaption>
     </figure>
   )

@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Accessibility help, skip links, a homepage motion control and keyboard-friendly sign-in and contact forms
+- Separate, optional marketing consent with a versioned opt-in record and suppression checks
 - Consent-based Google Analytics 4 measurement for public website routes
 - Visitor controls for accepting, declining, or changing analytics consent
 - Versioned, timestamped analytics consent receipts stored in the visitor's browser
@@ -24,10 +26,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Expanded the privacy notice with controller identity, legal bases, recipients, international transfers, retention periods, GDPR rights, and complaint rights
-- Limited consent and Google Analytics cookies to six months and renamed the rejection action to “Decline analytics”
+- Updated website terms to identify the operator and distinguish public pages, service orders and existing agreements
+- Limited analytics preferences and cookies to 180 days, with a fresh choice for legacy preferences
 - Replaced the obsolete no-op sites workflow with a fail-closed Alternate Clouds service deployment
 - Applied the analytics Content Security Policy to Next.js responses as well as static mirrors
-- Limited analytics page URLs to approved campaign and public-filter query parameters
+- Removed queries, fragments and referrers from analytics page views, and excluded privacy, accessibility, sign-in and administration pages
 - Prevented delayed analytics loads from overriding newer consent or excluded-route state
 - Scoped the Alternate Clouds deployment token only to validation and deploy steps
 - Updated the privacy policy and Content Security Policy for optional analytics
@@ -47,6 +50,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### [0.1.0] - 2025-01-11
 
 #### Added
+- Accessibility help, skip links, a homepage motion control and keyboard-friendly sign-in and contact forms
+- Separate, optional marketing consent with a versioned opt-in record and suppression checks
 - Initial Next.js 15.5.3 website with React 19
 - Static site generation (SSG) for IPFS compatibility
 - Homepage with Hero and MainContent components

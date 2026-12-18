@@ -68,7 +68,8 @@
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.product-card:hover {
+.product-card-link:hover .product-card,
+.product-card-link:focus-visible .product-card {
   transform: translateY(-4px);
   box-shadow: 0 8px 24px rgba(0, 38, 255, 0.15);
 }
@@ -77,13 +78,15 @@
 .alternate-clouds-card {
   position: relative;
   display: grid;
-  grid-template-rows: 55% 45%;
+  grid-template-rows: auto minmax(200px, 0.45fr);
   border-color: #000AFF;
   background: #F8F7F4;
 }
 
 .alternate-clouds-card-copy {
   position: relative;
+  display: flex;
+  flex-direction: column;
   z-index: 2;
   padding: 28px 28px 22px;
   background: #F8F7F4;
@@ -103,7 +106,7 @@
   margin-top: 30px;
 }
 
-.alternate-clouds-title-row h2 {
+.alternate-clouds-title-row h3 {
   color: #000AFF;
   font-family: "Instrument Sans", sans-serif;
   font-size: 40px;
@@ -132,9 +135,8 @@
 }
 
 .alternate-clouds-card-link {
-  position: absolute;
-  left: 28px;
-  bottom: 18px;
+  margin-top: auto;
+  padding-top: 12px;
   color: #000AFF;
   font-size: 13px;
   font-weight: 600;
@@ -268,7 +270,7 @@
 .answerready-card {
   position: relative;
   display: grid;
-  grid-template-rows: 48% 52%;
+  grid-template-rows: minmax(min-content, 0.48fr) minmax(min-content, 0.52fr);
   border-color: #000AFF;
   background: #F8F5EE;
 }
@@ -400,7 +402,7 @@
 .answerready-answer span {
   display: block;
   margin-bottom: 5px;
-  font-size: 7px;
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.14em;
 }
@@ -959,19 +961,21 @@
 
 .product-card {
   width: 100%;
-  height: 520px;
+  min-height: 520px;
+  height: 100%;
+  overflow-wrap: anywhere;
   border-width: 2px;
   border-radius: 8px;
 }
 
-.alternate-clouds-title-row h2 { font-size: clamp(34px, 3.2vw, 40px); }
+.alternate-clouds-title-row h3 { font-size: clamp(34px, 3.2vw, 40px); }
 .alternate-clouds-tagline { max-width: 290px; font-size: 15px; }
 .answerready-title { font-size: clamp(38px, 3.4vw, 46px); }
 .answerready-tagline { max-width: 270px; font-size: 15px; }
 
 .printshot-card {
   display: grid;
-  grid-template-rows: 47% 14px 1fr;
+  grid-template-rows: minmax(220px, 0.47fr) 14px minmax(min-content, 0.53fr);
   border-color: #000AFF;
   background: #FFFFFF;
 }
@@ -983,10 +987,11 @@
 
 .printshot-card-header {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 28px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 22px;
   overflow: hidden;
   background: #080808;
 }
@@ -1003,10 +1008,9 @@
 }
 
 .printshot-status {
-  position: absolute;
+  grid-column: 2;
+  grid-row: 1;
   z-index: 2;
-  top: 22px;
-  right: 22px;
   padding: 5px 9px;
   border: 1px solid #FF3D89;
   border-radius: 999px;
@@ -1017,9 +1021,8 @@
 }
 
 .printshot-label {
-  position: absolute;
-  top: 25px;
-  left: 26px;
+  grid-column: 1;
+  grid-row: 1;
   margin: 0;
   color: #00D9FF;
   font-size: 9px;
@@ -1029,8 +1032,9 @@
 
 .printshot-logo {
   position: relative;
+  grid-column: 1 / -1;
   z-index: 2;
-  padding: 30px 4px 0;
+  padding: 0 4px 24px;
 }
 
 .printshot-logo-img {
@@ -1211,4 +1215,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .product-card { transition: none; }
+  .product-card-link:hover .product-card,
+  .product-card-link:focus-visible .product-card { transform: none; }
 }

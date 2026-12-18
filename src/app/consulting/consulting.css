@@ -179,7 +179,7 @@
 }
 
 .consulting-system-stage-start span {
-  color: rgba(248, 245, 238, 0.7);
+  color: rgba(248, 245, 238, 0.9);
 }
 
 .consulting-system-line {
@@ -357,6 +357,7 @@
 .consulting-card-blue li::before { color: var(--consulting-peach); }
 
 .consulting-card-peach {
+  --consulting-terra: #953400;
   background: var(--consulting-peach);
   color: var(--consulting-ink);
 }
@@ -448,12 +449,13 @@
 
 .consulting-education-steps p {
   margin: 8px 0 0;
-  color: rgba(248, 245, 238, 0.7);
+  color: rgba(248, 245, 238, 0.9);
   font-size: 15px;
   line-height: 1.42;
 }
 
 .consulting-ownership {
+  --consulting-terra: #953400;
   padding: 96px 0 104px;
   border-bottom: 1px solid rgba(0, 10, 255, 0.2);
   background: var(--consulting-green);
@@ -690,4 +692,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .consulting-button { transition: none; }
+  .consulting-button:hover { transform: none; }
 }

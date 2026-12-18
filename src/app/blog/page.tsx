@@ -1,6 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { fetchPublishedPosts, fetchTags, type BlogPost } from '@/lib/blog-api'
+import { articleImage } from './article'
 
 interface BlogPageProps {
   searchParams: Promise<{ tag?: string; page?: string }>
@@ -41,17 +42,18 @@ function formatDate(dateStr: string | null): string {
 }
 
 function PostCard({ post }: { post: BlogPost }) {
+  const cover = articleImage(post.coverImage)
   return (
-    <Link href={`/blog/${post.slug}`} className="blog-post-card">
-      {post.coverImage ? (
+    <Link href={`/blog/${post.slug}`} className="blog-post-card" aria-labelledby={`post-${post.id}`}>
+      {cover ? (
         <img
-          src={post.coverImage}
-          alt={post.title}
+          src={cover}
+          alt=""
           className="blog-post-card-image"
           loading="lazy"
         />
       ) : (
-        <div className="blog-post-card-image-placeholder">
+        <div className="blog-post-card-image-placeholder" aria-hidden="true">
           <span>AF</span>
         </div>
       )}
@@ -65,7 +67,7 @@ function PostCard({ post }: { post: BlogPost }) {
             ))}
           </div>
         )}
-        <h2 className="blog-post-card-title">{post.title}</h2>
+        <h2 id={`post-${post.id}`} className="blog-post-card-title">{post.title}</h2>
         {post.excerpt && (
           <p className="blog-post-card-excerpt">{post.excerpt}</p>
         )}
@@ -115,9 +117,10 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       </div>
 
       {tags.length > 0 && (
-        <div className="blog-tags-filter">
+        <nav className="blog-tags-filter" aria-label="Filter posts by topic">
           <Link
             href="/blog"
+            aria-current={!activeTag || undefined}
             className={`tag-filter-btn ${!activeTag ? 'active' : ''}`}
           >
             All
@@ -125,13 +128,14 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           {tags.map((tag) => (
             <Link
               key={tag.id}
-              href={`/blog?tag=${tag.slug}`}
+              href={`/blog?tag=${encodeURIComponent(tag.slug)}`}
+              aria-current={activeTag === tag.slug || undefined}
               className={`tag-filter-btn ${activeTag === tag.slug ? 'active' : ''}`}
             >
               {tag.name}
             </Link>
           ))}
-        </div>
+        </nav>
       )}
 
       {filteredPosts.length > 0 ? (
@@ -148,10 +152,12 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
       )}
 
       {(hasNextPage || page > 1) && !activeTag && (
-        <div className="blog-load-more">
+        <nav className="blog-load-more" aria-label="Blog pages">
           {page > 1 && (
             <Link
               href={page === 2 ? '/blog' : `/blog?page=${page - 1}`}
+              rel="prev"
+              aria-label="Previous page of posts"
               className="blog-load-more-btn"
             >
               Previous
@@ -160,13 +166,14 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
           {hasNextPage && (
             <Link
               href={`/blog?page=${page + 1}`}
+              rel="next"
+              aria-label="Next page of posts"
               className="blog-load-more-btn"
-              style={{ marginLeft: page > 1 ? 12 : 0 }}
             >
               Next
             </Link>
           )}
-        </div>
+        </nav>
       )}
     </>
   )

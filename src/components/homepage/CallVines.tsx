@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useMotionPause } from './useMotionPause'
 
 const stems = [
   {
@@ -102,10 +103,12 @@ function drawFlowerCluster(ctx: CanvasRenderingContext2D, size: number, shades: 
   }
 }
 
-export default function CallVines() {
+export default function CallVines({ paused }: { paused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const control = useMotionPause(paused)
 
   useEffect(() => {
+    const playback = control.current
     const canvas = canvasRef.current
     const section = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
@@ -126,7 +129,7 @@ export default function CallVines() {
     const draw = () => {
       ctx.clearRect(0, 0, width, height)
 
-      const staticFrame = motion.matches
+      const staticFrame = motion.matches || (playback.paused && elapsed === 0)
       const spread = Math.min(1, width / 1280)
       const rise = Math.min(1, (height - 20) / 360, .22 + width / 1500)
       for (const [index, stem] of stemLayers) {
@@ -213,7 +216,7 @@ export default function CallVines() {
     const sync = () => {
       cancelAnimationFrame(frame)
       previous = 0
-      if (visible && !motion.matches && !document.hidden) {
+      if (visible && !motion.matches && !document.hidden && !playback.paused) {
         frame = requestAnimationFrame(tick)
       } else {
         draw()
@@ -245,10 +248,12 @@ export default function CallVines() {
     }
     atlas.fetchPriority = 'low'
     atlas.src = atlasPath
+    playback.sync = sync
     document.addEventListener('visibilitychange', sync)
     motion.addEventListener('change', sync)
 
     return () => {
+      playback.sync = undefined
       atlas.onload = null
       cancelAnimationFrame(frame)
       visibility.disconnect()
@@ -256,7 +261,7 @@ export default function CallVines() {
       document.removeEventListener('visibilitychange', sync)
       motion.removeEventListener('change', sync)
     }
-  }, [])
+  }, [control])
 
   return <canvas ref={canvasRef} className="v4-call-vines" data-plant="Lonicera ciliosa" aria-hidden="true" />
 }

@@ -86,7 +86,7 @@ export default function AnswerReadyPage() {
 
       <Header activePage="products" />
 
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="ar-hero" aria-labelledby="ar-title">
           <div className="ar-shell ar-hero-grid">
             <div className="ar-hero-copy">
@@ -112,8 +112,8 @@ export default function AnswerReadyPage() {
               </p>
             </div>
 
-            <div className="ar-hero-visual" aria-label="AnswerReady turns questions into publishable website improvements">
-              <div className="ar-visual-label">FROM QUESTION TO PUBLISHED ANSWER</div>
+            <div className="ar-hero-visual" role="group" aria-labelledby="ar-visual-title">
+              <div className="ar-visual-label" id="ar-visual-title">FROM QUESTION TO PUBLISHED ANSWER</div>
               <div className="ar-question-card">
                 <span>BUYER QUESTION</span>
                 <strong>What does it cost, and what do I receive?</strong>
@@ -153,25 +153,25 @@ export default function AnswerReadyPage() {
                 <span>01</span>
                 <h3>SaaS homepage checker</h3>
                 <p>Run nine transparent clarity, evidence, entity, and buyer-action checks.</p>
-                <strong>Check a homepage <Arrow /></strong>
+                <strong id="ar-homepage-action">Check a homepage <Arrow /></strong>
               </a>
               <a href={`${ANSWERREADY_URL}/ai-crawler-checker`} className="ar-tool-card">
                 <span>02</span>
                 <h3>AI crawler checker</h3>
                 <p>Inspect public robots.txt rules for documented search crawlers.</p>
-                <strong>Inspect crawl access <Arrow /></strong>
+                <strong id="ar-crawler-action">Inspect crawl access <Arrow /></strong>
               </a>
               <a href={`${ANSWERREADY_URL}/software-application-schema-generator`} className="ar-tool-card">
                 <span>03</span>
                 <h3>Software schema generator</h3>
                 <p>Create browser-only JSON-LD without inventing ratings or eligibility claims.</p>
-                <strong>Generate schema <Arrow /></strong>
+                <strong id="ar-schema-action">Generate schema <Arrow /></strong>
               </a>
               <a href={`${ANSWERREADY_URL}/ai-seo-audit-template`} className="ar-tool-card">
                 <span>04</span>
                 <h3>AI SEO audit template</h3>
                 <p>Work through 20 evidence-based checks without submitting a URL or result.</p>
-                <strong>Use the template <Arrow /></strong>
+                <strong id="ar-audit-action">Use the template <Arrow /></strong>
               </a>
             </div>
           </div>

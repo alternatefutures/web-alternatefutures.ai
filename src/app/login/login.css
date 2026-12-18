@@ -1,48 +1,33 @@
 .login-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-cream, #F8F5EE);
-  padding: 20px;
+  background: #f9f5ee;
+  color: #25253c;
+  padding: clamp(12px, 4vw, 20px);
+  font: 400 16px/1.5 var(--af-font-architect, "Instrument Sans", sans-serif);
 }
 
 .login-card {
   width: 100%;
   max-width: 420px;
-  background: var(--color-white, #fff);
-  border-radius: var(--radius-lg, 12px);
-  box-shadow: var(--shadow-md, 0 4px 12px rgba(0, 38, 255, 0.2));
-  padding: 48px 40px;
+  min-width: 0;
+  margin: auto;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 38, 255, .16);
+  padding: clamp(24px, 6vw, 48px) clamp(16px, 5vw, 40px);
+  overflow-wrap: anywhere;
 }
 
 .login-logo {
   text-align: center;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 
-.login-logo-wordmark {
-  height: 32px;
-  width: auto;
-  display: block;
-  margin: 0 auto;
-}
-
-.login-title {
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--color-text-dark, #1F2937);
-  margin-bottom: 8px;
-}
-
-.login-subtitle {
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 15px;
-  color: var(--color-text-gray, #6B7280);
-  margin-bottom: 32px;
-  line-height: 1.4;
-}
+.login-logo img { max-width: 100%; }
+.login-title { font-size: 24px; line-height: 1.2; font-weight: 600; margin-bottom: 8px; }
+.login-subtitle { color: #45455a; margin-bottom: 24px; }
 
 .login-form {
   display: flex;
@@ -50,127 +35,82 @@
   gap: 16px;
 }
 
-.login-label {
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--color-text-dark, #1F2937);
-  margin-bottom: 6px;
-  display: block;
-}
+.login-form + .login-form { margin-top: 16px; }
+.login-label { display: block; font-weight: 600; margin-bottom: 6px; }
 
 .login-input {
-  width: 100%;
-  padding: 12px 16px;
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 16px;
-  border: 1.5px solid var(--color-border, #E5E7EB);
-  border-radius: var(--radius-md, 8px);
-  outline: none;
-  transition: border-color var(--transition-fast, 0.2s ease);
   box-sizing: border-box;
-}
-
-.login-input:focus {
-  border-color: var(--color-blue, #000AFF);
-}
-
-.login-input::placeholder {
-  color: var(--color-text-light-gray, #9CA3AF);
-}
-
-.login-code-inputs {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 10px 12px;
+  font: inherit;
+  color: inherit;
+  background: white;
+  border: 1px solid #64647a;
+  border-radius: 8px;
 }
 
 .login-code-input {
-  width: 48px;
-  height: 56px;
   text-align: center;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 24px;
+  font-family: ui-monospace, monospace;
+  font-size: 1.25rem;
+  letter-spacing: .15em;
   font-weight: 600;
-  border: 1.5px solid var(--color-border, #E5E7EB);
-  border-radius: var(--radius-md, 8px);
-  outline: none;
-  transition: border-color var(--transition-fast, 0.2s ease);
 }
 
-.login-code-input:focus {
-  border-color: var(--color-blue, #000AFF);
+.login-input[aria-invalid="true"] { border-color: #902121; }
+
+.login-page :focus-visible {
+  outline: 3px solid #0000af;
+  outline-offset: 3px;
 }
 
-.login-btn {
+.login-btn,
+.login-back-btn {
   width: 100%;
-  padding: 14px;
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 16px;
+  min-height: 44px;
+  padding: 12px;
+  font: inherit;
   font-weight: 600;
-  border: none;
-  border-radius: var(--radius-md, 8px);
-  background: var(--color-blue, #000AFF);
-  color: var(--color-cream, #F8F5EE);
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #000aff;
   cursor: pointer;
-  transition: opacity var(--transition-fast, 0.2s ease);
+  overflow-wrap: anywhere;
 }
 
-.login-btn:hover:not(:disabled) {
-  opacity: 0.9;
+.login-btn:hover { background: #0000af; }
+.login-dev { background: #a33800; }
+
+.login-back-btn,
+.login-privacy {
+  display: block;
+  color: #0000af;
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  text-align: center;
+  background: transparent;
 }
 
-.login-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.login-privacy { padding-block: 12px; margin-top: 8px; }
+.login-page button:is(:disabled, [aria-disabled="true"]) {
+  color: white;
+  background: #505068;
+  cursor: progress;
 }
 
 .login-error {
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 14px;
-  color: var(--color-error, #EF4444);
-  background: var(--color-error-light, #FEF2F2);
-  border: 1px solid var(--color-error-border, #FCA5A5);
-  border-radius: var(--radius-md, 8px);
+  color: #801b1b;
+  background: #fef2f2;
+  border: 1px solid #902121;
+  border-radius: 8px;
   padding: 10px 14px;
 }
 
-.login-back-btn {
-  background: none;
-  border: none;
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 14px;
-  color: var(--color-blue, #000AFF);
-  cursor: pointer;
-  padding: 0;
-  text-align: center;
-  width: 100%;
-}
-
-.login-back-btn:hover {
-  opacity: 0.7;
-}
-
-.login-sent-to {
-  font-family: "Instrument Sans", sans-serif;
-  font-size: 14px;
-  color: var(--color-text-gray, #6B7280);
-  text-align: center;
-  margin-bottom: 8px;
-}
-
-.login-sent-to strong {
-  color: var(--color-text-dark, #1F2937);
-}
-
-@media (max-width: 480px) {
-  .login-card {
-    padding: 32px 24px;
-  }
-
-  .login-code-input {
-    width: 40px;
-    height: 48px;
-    font-size: 20px;
-  }
+@media (forced-colors: active) {
+  .login-page :focus-visible { outline-color: Highlight; }
+  .login-page button { border-color: ButtonText; }
+  .login-error { border-color: CanvasText; }
 }

@@ -26,15 +26,18 @@ function ChevronRight({ className }: { className?: string }) {
 export default function CloudsPage() {
   return (
     <div className="ac-page">
-      {/* Helmet Banner */}
-      <a href={APP_URL} className="ac-banner">
-        <span className="ac-banner-text">Ready to save 30%-80% on compute costs?&nbsp;&nbsp;→&nbsp;&nbsp;</span>
-        <span className="ac-banner-link">Join our public beta today!</span>
-      </a>
+      <Header
+        activePage="products"
+        announcement={
+          <a href={APP_URL} className="ac-banner">
+            <span className="ac-banner-text">Ready to save 30%-80% on compute costs?<span aria-hidden="true">&nbsp;&nbsp;→&nbsp;&nbsp;</span></span>
+            <span className="ac-banner-link">Join our public beta today!</span>
+          </a>
+        }
+      />
 
-      <Header activePage="products" />
-
-      <main>
+      <main id="main-content" tabIndex={-1}>
+        <span id="ac-new-tab" hidden>Opens in a new tab</span>
         {/* Hero Section */}
         <section className="ac-hero">
           <div className="ac-hero-content">
@@ -44,11 +47,11 @@ export default function CloudsPage() {
             </div>
             <p className="ac-hero-subtitle">30–80% cheaper than big tech. One command to deploy.</p>
             <div className="ac-hero-actions">
-              <a href={APP_URL} className="ac-btn ac-btn-primary" target="_blank" rel="noopener noreferrer">
+              <a href={APP_URL} className="ac-btn ac-btn-primary" target="_blank" aria-describedby="ac-new-tab" rel="noopener noreferrer">
                 Start saving on compute
                 <ChevronRight />
               </a>
-              <a href={DOCS_URL} className="ac-btn ac-btn-outline" target="_blank" rel="noopener noreferrer">
+              <a href={DOCS_URL} className="ac-btn ac-btn-outline" target="_blank" aria-describedby="ac-new-tab" rel="noopener noreferrer">
                 See the docs
                 <ChevronRight className="ac-chevron-sm" />
               </a>
@@ -88,7 +91,7 @@ export default function CloudsPage() {
               and one-command deploys.
             </p>
           </div>
-          <a href={DEMO_URL} className="ac-btn ac-btn-terra" target="_blank" rel="noopener noreferrer">
+          <a href={DEMO_URL} className="ac-btn ac-btn-terra" target="_blank" aria-describedby="ac-new-tab" rel="noopener noreferrer">
             Watch a demo
             <ChevronRight />
           </a>
@@ -155,14 +158,14 @@ export default function CloudsPage() {
         <section className="ac-deeper">
           <h2 className="ac-deeper-title">Take a deeper look:</h2>
           <div className="ac-deeper-buttons">
-            <a href={DOCS_URL} className="ac-btn ac-btn-primary" target="_blank" rel="noopener noreferrer">
+            <a href={DOCS_URL} className="ac-btn ac-btn-primary" target="_blank" aria-describedby="ac-new-tab" rel="noopener noreferrer">
               Docs
               <ChevronRight />
             </a>
             <a
               href="https://github.com/alternatefutures/alternate-clouds-cli"
               className="ac-btn ac-btn-outline"
-              target="_blank"
+              target="_blank" aria-describedby="ac-new-tab"
               rel="noopener noreferrer"
             >
               CLI
@@ -171,7 +174,7 @@ export default function CloudsPage() {
             <a
               href="https://github.com/alternatefutures/package-cloud-sdk"
               className="ac-btn ac-btn-outline"
-              target="_blank"
+              target="_blank" aria-describedby="ac-new-tab"
               rel="noopener noreferrer"
             >
               SDK
@@ -210,33 +213,34 @@ export default function CloudsPage() {
             </a>
             <p className="ac-footer-tagline">Welcome to the future</p>
           </div>
-          <div className="ac-footer-social">
-            <a href="https://x.com/AltFuturesAI" aria-label="Twitter/X" target="_blank" rel="noopener noreferrer">
+          <nav className="ac-footer-social" aria-label="Social media">
+            <a href="https://x.com/AltFuturesAI" aria-label="Twitter/X" target="_blank" aria-describedby="ac-new-tab" rel="noopener noreferrer">
               <img src="/products/clouds/icon-twitter.svg" alt="" width={20} height={20} />
             </a>
-            <a href="https://github.com/alternatefutures" aria-label="GitHub" target="_blank" rel="noopener noreferrer">
+            <a href="https://github.com/alternatefutures" aria-label="GitHub" target="_blank" aria-describedby="ac-new-tab" rel="noopener noreferrer">
               <img src="/products/clouds/icon-github.svg" alt="" width={20} height={20} />
             </a>
             <a
               href="https://www.linkedin.com/company/alternate-futures-ai"
               aria-label="LinkedIn"
-              target="_blank"
+              target="_blank" aria-describedby="ac-new-tab"
               rel="noopener noreferrer"
             >
               <img src="/products/clouds/icon-linkedin.svg" alt="" width={20} height={20} />
             </a>
-            <a href="https://discord.gg/YW6zZfZZUU" aria-label="Discord" target="_blank" rel="noopener noreferrer">
+            <a href="https://discord.gg/YW6zZfZZUU" aria-label="Discord" target="_blank" aria-describedby="ac-new-tab" rel="noopener noreferrer">
               <img src="/products/clouds/icon-discord.svg" alt="" width={20} height={20} />
             </a>
-          </div>
+          </nav>
         </div>
         <div className="ac-footer-bottom">
-          <p className="ac-footer-copyright">© {new Date().getFullYear()} Alternate Futures Labs Inc. All rights reserved.</p>
-          <div className="ac-footer-links">
+          <p className="ac-footer-copyright">© {new Date().getFullYear()} Alternate Futures</p>
+          <nav className="ac-footer-links" aria-label="Footer">
             <a href="/terms">Terms of Service</a>
             <a href="/privacy">Privacy Policy</a>
-            <a href="/privacy">Cookie Settings</a>
-          </div>
+            <a href="/privacy#privacy-choices">Privacy choices</a>
+            <a href="/accessibility">Accessibility</a>
+          </nav>
         </div>
       </footer>
     </div>
