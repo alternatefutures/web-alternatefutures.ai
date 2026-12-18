@@ -1,187 +1,278 @@
-import { Metadata } from 'next'
-import Link from 'next/link'
+import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
-import { articleImage, renderArticle } from '../article'
-import { fetchPostBySlug, fetchPublishedPosts } from '@/lib/blog-api'
+import { fetchPostBySlug, fetchPublishedPosts, type BlogPost } from '@/lib/public-blog'
+import { renderArticle, type ArticleHeading } from '../article'
+import { captionFor, coverFor, StoryCard } from '../Editorial'
+import Newsletter from '../Newsletter'
+import CopyPostLink from './CopyPostLink'
+import '../post.css'
 
 interface PostPageProps {
   params: Promise<{ slug: string }>
 }
 
-function formatDate(dateStr: string | null): string {
-  if (!dateStr) return ''
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.alternatefutures.ai'
+const pacificDate = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Los_Angeles', month: 'long', day: 'numeric', year: 'numeric',
+})
+const pacificTime = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', hour12: true,
+})
+
+function articleUrl(post: BlogPost) {
+  return new URL(`/blog/${encodeURIComponent(post.slug)}`, siteUrl).href
+}
+
+function authorUrl(post: BlogPost) {
+  return `/blog?author=${encodeURIComponent(post.authorName)}`
+}
+
+function tagUrl(slug: string) {
+  return `/blog?tag=${encodeURIComponent(slug)}`
+}
+
+function readingMinutes(post: BlogPost) {
+  if (post.readingTimeMin && post.readingTimeMin > 0) return post.readingTimeMin
+  const words = post.content.trim().split(/\s+/).length
+  return Math.max(1, Math.ceil(words / 200))
+}
+
+function revisionDate(post: BlogPost) {
+  // Editing before a scheduled publication isn't a revision to the public article.
+  return post.publishedAt && Date.parse(post.updatedAt) > Date.parse(post.publishedAt)
+    ? post.updatedAt
+    : undefined
 }
 
 export async function generateStaticParams() {
-  try {
-    const posts = await fetchPublishedPosts(100, 0)
-    return posts.map((post) => ({ slug: post.slug }))
-  } catch {
-    return []
-  }
+  const posts = await fetchPublishedPosts(100, 0)
+  return posts.filter(post => post.status === 'PUBLISHED').map(post => ({ slug: post.slug }))
 }
 
-export async function generateMetadata({
-  params,
-}: PostPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
   const { slug } = await params
   const post = await fetchPostBySlug(slug)
-
-  if (!post) {
-    return { title: 'Post Not Found' }
-  }
+  if (!post || post.status !== 'PUBLISHED') return { title: 'Post Not Found', robots: { index: false } }
 
   const title = post.seoTitle || post.title
-  const cover = articleImage(post.coverImage)
   const description = post.seoDescription || post.excerpt || ''
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.alternatefutures.ai'
-  const postUrl = `${siteUrl}/blog/${post.slug}`
+  const url = articleUrl(post)
+  const images = [{ url: coverFor(post), alt: captionFor(post) || post.title }]
 
   return {
     title,
     description,
-    alternates: { canonical: `/blog/${post.slug}` },
+    alternates: { canonical: url },
     openGraph: {
       title,
       description,
       type: 'article',
       publishedTime: post.publishedAt || undefined,
+      modifiedTime: revisionDate(post),
       authors: post.authorName ? [post.authorName] : undefined,
-      tags: post.tags.map((t) => t.name),
-      images: cover
-        ? [{ url: cover, width: 1200, height: 630 }]
-        : undefined,
-      url: postUrl,
+      tags: post.tags.map(tag => tag.name),
+      images,
+      url,
     },
-    twitter: {
-      card: 'summary_large_image',
-      title,
-      description,
-      images: cover ? [cover] : undefined,
-    },
+    twitter: { card: 'summary_large_image', title, description, images },
   }
+}
+
+function Tags({ post }: { post: BlogPost }) {
+  if (!post.tags.length) return null
+  return (
+    <div className="af-blog-chips">
+      {post.tags.map(tag => <a key={tag.id} href={tagUrl(tag.slug)} rel="tag">{tag.name}</a>)}
+    </div>
+  )
+}
+
+function Avatar({ name }: { name: string }) {
+  const words = name.trim().split(/\s+/)
+  const initials = /^Alternate Futures( Team)?$/i.test(name)
+    ? 'AF'
+    : (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase()
+  return <span className="af-post-avatar" aria-hidden="true">{initials}</span>
+}
+
+function Byline({ post }: { post: BlogPost }) {
+  const author = post.authorName || 'Alternate Futures'
+  const published = new Date(post.publishedAt || post.createdAt)
+  const url = articleUrl(post)
+  const encoded = encodeURIComponent(url)
+  return (
+    <div className="af-post-byline">
+      <div className="af-post-by">
+        <Avatar name={author} />
+        {post.authorName
+          ? <a href={authorUrl(post)} rel="author">By {author}</a>
+          : <span>By {author}</span>}
+      </div>
+      <div className="af-post-info">
+        <p>
+          {Number.isFinite(published.getTime()) && (
+            <>
+              <time dateTime={published.toISOString()}>
+                {pacificDate.format(published)} · {pacificTime.format(published)} PT
+              </time>
+              {' · '}
+            </>
+          )}
+          {readingMinutes(post)} min read
+        </p>
+        <div className="af-post-share" role="group" aria-label="Share this post">
+          <span>Share:</span>
+          <a
+            href={`https://www.linkedin.com/sharing/share-offsite/?url=${encoded}`}
+            aria-label="Share on LinkedIn (opens in a new tab)"
+            target="_blank"
+            rel="noopener noreferrer"
+          >LinkedIn</a>
+          <span aria-hidden="true">·</span>
+          <a
+            href={`https://x.com/intent/tweet?text=${encodeURIComponent(post.title)}&url=${encoded}`}
+            aria-label="Share on X (opens in a new tab)"
+            target="_blank"
+            rel="noopener noreferrer"
+          >X</a>
+          <span aria-hidden="true">·</span>
+          <CopyPostLink url={url} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function KeepReading({ post, posts }: { post: BlogPost, posts: BlogPost[] }) {
+  const topics = new Set(post.tags.map(tag => tag.slug))
+  const matches = (story: BlogPost) => story.tags.some(tag => topics.has(tag.slug))
+  const suggested = posts
+    .filter(story => story.status === 'PUBLISHED' && story.slug !== post.slug && story.id !== post.id)
+    .sort((a, b) => Number(matches(b)) - Number(matches(a)))
+    .slice(0, 3)
+
+  if (!suggested.length) return null
+
+  return (
+    <section className="af-post-more" aria-labelledby="af-post-more-title">
+      <h2 id="af-post-more-title">Keep reading</h2>
+      <div className="af-blog-cards">
+        {suggested.map(story => <StoryCard key={story.id} post={story} />)}
+      </div>
+    </section>
+  )
 }
 
 export default async function BlogPostPage({ params }: PostPageProps) {
   const { slug } = await params
-  const post = await fetchPostBySlug(slug)
+  const [post, posts] = await Promise.all([fetchPostBySlug(slug), fetchPublishedPosts(12, 0)])
+  if (!post || post.status !== 'PUBLISHED') notFound()
 
-  if (!post) {
-    notFound()
-  }
-
-  const htmlContent = renderArticle(post.content)
-  const cover = articleImage(post.coverImage)
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.alternatefutures.ai'
-  const postUrl = `${siteUrl}/blog/${post.slug}`
-  const shareText = encodeURIComponent(post.title)
-  const shareUrl = encodeURIComponent(postUrl)
-
-  const articleSchema = {
+  const contents: ArticleHeading[] = []
+  const html = renderArticle(post.content, heading => contents.push(heading))
+  const cover = coverFor(post)
+  const caption = captionFor(post)
+  const primaryTag = post.tags[0]
+  const author = post.authorName || 'Alternate Futures'
+  const schema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: post.title,
     description: post.seoDescription || post.excerpt || undefined,
-    image: cover ? [new URL(cover, siteUrl).href] : undefined,
+    image: [new URL(cover, siteUrl).href],
     datePublished: post.publishedAt || undefined,
-    author: post.authorName
-      ? { '@type': 'Person', name: post.authorName }
-      : { '@type': 'Organization', name: 'Alternate Futures' },
+    dateModified: revisionDate(post),
+    timeRequired: `PT${readingMinutes(post)}M`,
+    author: {
+      '@type': /^Alternate Futures( Team)?$/i.test(author) ? 'Organization' : 'Person',
+      name: author,
+      url: post.authorName ? new URL(authorUrl(post), siteUrl).href : siteUrl,
+    },
     publisher: {
       '@type': 'Organization',
       name: 'Alternate Futures',
       url: siteUrl,
-      logo: { '@type': 'ImageObject', url: `${siteUrl}/landing/logo.svg` },
+      logo: { '@type': 'ImageObject', url: new URL('/landing/logo.svg', siteUrl).href },
     },
-    mainEntityOfPage: postUrl,
+    mainEntityOfPage: articleUrl(post),
   }
 
   return (
-    <article className="blog-post-detail">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(articleSchema).replace(/</g, '\\u003c'),
-        }}
-      />
-      <Link href="/blog" className="blog-post-back">
-        <span aria-hidden="true">←</span> Back to Blog
-      </Link>
-
-      {cover && (
-        <img
-          src={cover}
-          alt=""
-          className="blog-post-cover"
+    <>
+      <div className="af-blog-inner af-post">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
         />
-      )}
+        <nav className="af-post-crumbs" aria-label="Blog navigation">
+          <div>
+            <a href="/blog">AF Blog</a>
+            {primaryTag && (
+              <>
+                <span aria-hidden="true">/</span>
+                <a href={tagUrl(primaryTag.slug)}>{primaryTag.name}</a>
+              </>
+            )}
+          </div>
+          <a href="/blog"><span aria-hidden="true">←</span> All posts</a>
+        </nav>
 
-      {post.tags.length > 0 && (
-        <div className="blog-post-tags">
-          {post.tags.map((tag) => (
-            <Link
-              key={tag.id}
-              href={`/blog?tag=${encodeURIComponent(tag.slug)}`}
-              className="blog-tag-chip"
-            >
-              {tag.name}
-            </Link>
-          ))}
-        </div>
-      )}
+        <article aria-labelledby="af-post-title">
+          <header className="af-post-header">
+            <Tags post={post} />
+            <h1 id="af-post-title">{post.title}</h1>
+            {post.excerpt && <p className="af-post-deck">{post.excerpt}</p>}
+            <Byline post={post} />
+          </header>
 
-      <h1 className="blog-post-title">{post.title}</h1>
+          <figure className="af-post-hero">
+            <img src={cover} alt="" width="1120" height="630" fetchPriority="high" />
+            {caption && <figcaption>{caption}</figcaption>}
+          </figure>
 
-      <div className="blog-post-meta">
-        {post.authorName && (
-          <span className="blog-post-author">{post.authorName}</span>
-        )}
-        <span>{formatDate(post.publishedAt)}</span>
-        {post.readingTimeMin && <span>{post.readingTimeMin} min read</span>}
+          <div className="af-post-body">
+            <aside className="af-post-rail" aria-label="Article navigation">
+              {contents.length > 0 && (
+                <nav aria-labelledby="af-post-contents">
+                  <h2 id="af-post-contents" className="af-post-label">In this article</h2>
+                  <ol>
+                    {contents.map(({ id, label }) => (
+                      <li key={id}><a href={`#${encodeURIComponent(id)}`}>{label}</a></li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+              {post.tags.length > 0 && (
+                <div className="af-post-topics">
+                  <h2 className="af-post-label">Filed under</h2>
+                  <Tags post={post} />
+                </div>
+              )}
+            </aside>
+            <div className="af-post-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          </div>
+
+          <footer className="af-post-end">
+            {post.tags.length > 0 && (
+              <div className="af-post-filed">
+                <h2 className="af-post-label">Filed under</h2>
+                <Tags post={post} />
+              </div>
+            )}
+            {post.authorName && (
+              <section className="af-post-author" aria-label="About the author">
+                <Avatar name={author} />
+                <div>
+                  <h2>{author}</h2>
+                  <a href={authorUrl(post)}>More from {author} <span aria-hidden="true">→</span></a>
+                </div>
+              </section>
+            )}
+          </footer>
+        </article>
+        <KeepReading post={post} posts={posts} />
       </div>
-
-      <div
-        className="blog-post-content"
-        dangerouslySetInnerHTML={{ __html: htmlContent }}
-      />
-
-      <nav className="blog-post-share" aria-labelledby="post-share-title">
-        <h2 id="post-share-title">Share this post</h2>
-        <div className="blog-post-share-links">
-          <a
-            href={`https://x.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
-            aria-label="Share on X / Twitter (opens in a new tab)"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="blog-share-btn"
-          >
-            X / Twitter
-          </a>
-          <a
-            href={`https://bsky.app/intent/compose?text=${shareText}%20${shareUrl}`}
-            aria-label="Share on Bluesky (opens in a new tab)"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="blog-share-btn"
-          >
-            Bluesky
-          </a>
-          <a
-            href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
-            aria-label="Share on LinkedIn (opens in a new tab)"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="blog-share-btn"
-          >
-            LinkedIn
-          </a>
-        </div>
-      </nav>
-    </article>
+      <Newsletter />
+    </>
   )
 }

@@ -1,180 +1,166 @@
-import { Metadata } from 'next'
-import Link from 'next/link'
-import { fetchPublishedPosts, fetchTags, type BlogPost } from '@/lib/blog-api'
-import { articleImage } from './article'
+import type { Metadata } from 'next'
+import { publicPosts, publicTags, type BlogPost, type BlogTag } from '@/lib/public-blog'
+import { captionFor, coverFor, dateFor, Kicker, PostMeta, StoryCard } from './Editorial'
+import MoreTags from './MoreTags'
+import Newsletter from './Newsletter'
+import SearchResults from './SearchResults'
+import { QUERY_LIMIT } from './search'
 
-interface BlogPageProps {
-  searchParams: Promise<{ tag?: string; page?: string }>
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
+const pageSize = 11
+const description = 'News, updates and how-tos from Alternate Futures'
+const readableDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: 'America/Los_Angeles' })
+const labels: Record<string, string> = { update: 'Updates', 'press-release': 'Press Releases', product: 'Products', tutorial: 'Tutorials' }
+
+async function readParams(props: Props) {
+  return Object.fromEntries(Object.entries(await props.searchParams).map(([key, value]) =>
+    [key, (Array.isArray(value) ? value[0] : value)?.slice(0, QUERY_LIMIT)]))
 }
 
-const POSTS_PER_PAGE = 12
+function href(page: number, tag?: string) {
+  const params = new URLSearchParams()
+  if (tag) params.set('tag', tag)
+  if (page > 1) params.set('page', String(page))
+  return params.size ? '/blog?' + params : '/blog'
+}
 
-export async function generateMetadata({
-  searchParams,
-}: BlogPageProps): Promise<Metadata> {
-  const params = await searchParams
-  const page = Math.max(1, parseInt(params.page || '1', 10))
-  const filtered = Boolean(params.tag)
-  const canonical = page > 1 ? `/blog?page=${page}` : '/blog'
-
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await readParams(props)
+  const filtered = Boolean(params.tag || params.author || params.q !== undefined)
+  const page = Math.max(1, parseInt(params.page || '', 10) || 1)
+  const title = filtered ? 'Browse the AF Blog' : page > 1 ? 'AF Blog — Page ' + page : 'AF Blog'
+  const canonical = filtered ? '/blog' : href(page)
   return {
-    title: page > 1 ? `Blog — Page ${page}` : 'Blog',
-    description:
-      'Insights on AI infrastructure, cloud computing, agent systems, Web3 hosting, and human-computer alignment from Alternate Futures.',
-    alternates: { canonical: filtered ? '/blog' : canonical },
+    title, description,
+    alternates: { canonical, types: { 'application/rss+xml': '/blog/rss.xml' } },
     robots: filtered ? { index: false, follow: true } : undefined,
-    openGraph: {
-      title: page > 1 ? `Alternate Futures Blog — Page ${page}` : 'Alternate Futures Blog',
-      description:
-        'Practical writing about AI infrastructure, cloud computing, agent systems, and human-computer alignment.',
-      url: canonical,
-    },
+    openGraph: { title, description, url: canonical, type: 'website' },
+    twitter: { title, description, card: 'summary_large_image' },
   }
 }
 
-function formatDate(dateStr: string | null): string {
-  if (!dateStr) return ''
-  return new Date(dateStr).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
-
-function PostCard({ post }: { post: BlogPost }) {
-  const cover = articleImage(post.coverImage)
+function Masthead({ tags, active }: { tags: BlogTag[], active?: string }) {
   return (
-    <Link href={`/blog/${post.slug}`} className="blog-post-card" aria-labelledby={`post-${post.id}`}>
-      {cover ? (
-        <img
-          src={cover}
-          alt=""
-          className="blog-post-card-image"
-          loading="lazy"
-        />
-      ) : (
-        <div className="blog-post-card-image-placeholder" aria-hidden="true">
-          <span>AF</span>
-        </div>
-      )}
-      <div className="blog-post-card-body">
-        {post.tags.length > 0 && (
-          <div className="blog-post-card-tags">
-            {post.tags.map((tag) => (
-              <span key={tag.id} className="blog-tag-chip">
-                {tag.name}
-              </span>
-            ))}
-          </div>
-        )}
-        <h2 id={`post-${post.id}`} className="blog-post-card-title">{post.title}</h2>
-        {post.excerpt && (
-          <p className="blog-post-card-excerpt">{post.excerpt}</p>
-        )}
-        <div className="blog-post-card-meta">
-          <span>{formatDate(post.publishedAt)}</span>
-          {post.readingTimeMin && <span>{post.readingTimeMin} min read</span>}
+    <header className="af-masthead">
+      <div className="af-masthead-row">
+        <div><h1>AF Blog</h1><p>{description}</p></div>
+        <div className="af-issue-date">
+          <span>{readableDate.format(new Date())}</span>
+          <a href="#subscribe">Subscribe →</a>
         </div>
       </div>
-    </Link>
+      <div className="af-masthead-tools">
+        <nav aria-label="Blog topics">
+          <a href="/blog" aria-current={!active ? 'page' : undefined}>All</a>
+          {tags.slice(0, 6).map(tag => (
+            <a key={tag.slug} href={href(1, tag.slug)} aria-current={active === tag.slug ? 'page' : undefined}>
+              {labels[tag.slug] || tag.name}
+            </a>
+          ))}
+          {tags.length > 6 && <MoreTags tags={tags.slice(6)} active={active} />}
+        </nav>
+        <form action="/blog" method="get" role="search">
+          <button aria-label="Search the blog" type="submit"><img src="/blog/editorial/search.svg" width={16} height={16} alt="" /></button>
+          <input type="search" name="q" placeholder="Search the blog" aria-label="Search the blog" maxLength={QUERY_LIMIT} />
+          {active && <input type="hidden" name="tag" value={active} />}
+        </form>
+      </div>
+    </header>
   )
 }
 
-export default async function BlogPage({ searchParams }: BlogPageProps) {
-  const params = await searchParams
-  const activeTag = params.tag || null
-  const page = Math.max(1, parseInt(params.page || '1', 10))
+function Lead({ post, latest }: { post: BlogPost, latest: BlogPost[] }) {
+  const url = '/blog/' + post.slug
+  const caption = captionFor(post)
+  return (
+    <div className="af-front">
+      <article className="af-lead">
+        <figure>
+          <img src={coverFor(post)} width={736} height={460} alt="" fetchPriority="high" />
+          {caption && <figcaption>{caption}</figcaption>}
+        </figure>
+        <Kicker post={post} />
+        <h2><a href={url}>{post.title}</a></h2>
+        {post.excerpt && <p className="af-lead-dek">{post.excerpt}</p>}
+        <PostMeta post={post} />
+      </article>
+      {latest.length > 0 && (
+        <aside className="af-latest" aria-labelledby="latest-title">
+          <h2 id="latest-title">Latest</h2>
+          {latest.map(item => (
+            <article key={item.id}>
+              <Kicker post={item} />
+              <h3><a href={'/blog/' + item.slug}>{item.title}</a></h3>
+              <time dateTime={item.publishedAt || item.createdAt}>{dateFor(item)}</time>
+            </article>
+          ))}
+        </aside>
+      )}
+    </div>
+  )
+}
 
-  let posts: BlogPost[] = []
-  let tags: { id: string; name: string; slug: string }[] = []
+function Pages({ page, pages, tag }: { page: number, pages: number, tag?: string }) {
+  const first = Math.max(1, Math.min(page - 1, pages - 2))
+  const choices = Array.from(new Set([1, first, first + 1, first + 2, pages])).filter(n => n <= pages)
+  return (
+    <nav aria-label="Blog pages" className="af-paging">
+      <span>{page > 1 && <a rel="prev" href={href(page - 1, tag)}>← Newer</a>}</span>
+      <div>{choices.map((n, i) => (
+        <span key={n}>
+          {n - choices[i - 1] > 1 && '… '}
+          <a href={href(n, tag)} aria-label={'Page ' + n} aria-current={n === page ? 'page' : undefined}>{n}</a>
+        </span>
+      ))}</div>
+      <span>{page < pages && <a rel="next" href={href(page + 1, tag)}>Older posts →</a>}</span>
+    </nav>
+  )
+}
 
-  try {
-    ;[posts, tags] = await Promise.all([
-      fetchPublishedPosts(POSTS_PER_PAGE + 1, (page - 1) * POSTS_PER_PAGE),
-      fetchTags(),
-    ])
-  } catch {
-    // API unreachable — show empty state
+export default async function BlogPage(props: Props) {
+  const params = await readParams(props)
+  const posts = await publicPosts()
+  const tags = publicTags(posts)
+  if (params.q !== undefined || params.author) return <SearchResults posts={posts} tags={tags} params={params} />
+
+  const filtered = params.tag ? posts.filter(post => post.tags.some(t => t.slug === params.tag)) : posts
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize))
+  const page = Math.min(pages, Math.max(1, parseInt(params.page || '', 10) || 1))
+  const [lead, ...rest] = filtered.slice((page - 1) * pageSize, page * pageSize)
+  const more = rest.slice(0, 6)
+  const archive = rest.slice(6)
+  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.alternatefutures.ai'
+  const schema = {
+    '@context': 'https://schema.org', '@type': 'Blog', name: 'AF Blog', url: site + '/blog',
+    blogPost: filtered.slice((page - 1) * pageSize, page * pageSize).map(post => ({
+      '@type': 'BlogPosting', headline: post.title, url: site + '/blog/' + post.slug, datePublished: post.publishedAt,
+    })),
   }
-
-  const hasNextPage = posts.length > POSTS_PER_PAGE
-  const displayPosts = hasNextPage ? posts.slice(0, POSTS_PER_PAGE) : posts
-
-  const filteredPosts = activeTag
-    ? displayPosts.filter((p) =>
-        p.tags.some((t) => t.slug === activeTag),
-      )
-    : displayPosts
 
   return (
     <>
-      <div className="blog-header">
-        <h1>Blog</h1>
-        <p>
-          Insights on decentralized cloud, AI agents, and the future of
-          infrastructure.
-        </p>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} />
+      <div className="af-blog-inner">
+        <Masthead tags={tags} active={params.tag} />
+        {lead ? <Lead post={lead} latest={rest.slice(0, 5)} /> :
+          <p className="af-no-topic">No stories here yet. <a href="/blog">See all posts</a></p>}
+        {more.length > 0 && (
+          <section className="af-collection" aria-labelledby="more-title">
+            <h2 id="more-title">More stories</h2>
+            <div className="af-blog-cards">
+              {more.map(post => <StoryCard key={post.id} post={post} />)}
+            </div>
+          </section>
+        )}
+        {archive.length > 0 && (
+          <section className="af-collection" aria-labelledby="archive-title">
+            <h2 id="archive-title">From the archive</h2>
+            <div className="af-archive">{archive.map(post => <StoryCard key={post.id} post={post} compact />)}</div>
+          </section>
+        )}
+        {pages > 1 && <Pages page={page} pages={pages} tag={params.tag} />}
       </div>
-
-      {tags.length > 0 && (
-        <nav className="blog-tags-filter" aria-label="Filter posts by topic">
-          <Link
-            href="/blog"
-            aria-current={!activeTag || undefined}
-            className={`tag-filter-btn ${!activeTag ? 'active' : ''}`}
-          >
-            All
-          </Link>
-          {tags.map((tag) => (
-            <Link
-              key={tag.id}
-              href={`/blog?tag=${encodeURIComponent(tag.slug)}`}
-              aria-current={activeTag === tag.slug || undefined}
-              className={`tag-filter-btn ${activeTag === tag.slug ? 'active' : ''}`}
-            >
-              {tag.name}
-            </Link>
-          ))}
-        </nav>
-      )}
-
-      {filteredPosts.length > 0 ? (
-        <div className="blog-posts-grid">
-          {filteredPosts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
-      ) : (
-        <div className="blog-empty">
-          <h2>No posts yet</h2>
-          <p>Check back soon for updates from the Alternate Futures team.</p>
-        </div>
-      )}
-
-      {(hasNextPage || page > 1) && !activeTag && (
-        <nav className="blog-load-more" aria-label="Blog pages">
-          {page > 1 && (
-            <Link
-              href={page === 2 ? '/blog' : `/blog?page=${page - 1}`}
-              rel="prev"
-              aria-label="Previous page of posts"
-              className="blog-load-more-btn"
-            >
-              Previous
-            </Link>
-          )}
-          {hasNextPage && (
-            <Link
-              href={`/blog?page=${page + 1}`}
-              rel="next"
-              aria-label="Next page of posts"
-              className="blog-load-more-btn"
-            >
-              Next
-            </Link>
-          )}
-        </nav>
-      )}
+      <Newsletter />
     </>
   )
 }

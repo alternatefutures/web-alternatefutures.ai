@@ -1,7 +1,7 @@
-import { fetchPublishedPosts, type BlogPost } from '@/lib/blog-api'
+import { fetchPublishedPosts, type BlogPost } from '@/lib/public-blog'
 
 const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || 'https://alternatefutures.ai'
+  process.env.NEXT_PUBLIC_SITE_URL || 'https://www.alternatefutures.ai'
 
 function escapeXml(str: string): string {
   return str

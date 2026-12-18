@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { usePathname } from 'next/navigation'
+import { usePathname, useSearchParams } from 'next/navigation'
 
 export const ANALYTICS_CONSENT_KEY = 'af-analytics-consent-v3'
 export const ANALYTICS_CONSENT_EVENT = 'af:analytics-consent'
@@ -210,7 +210,10 @@ function trackPage(pathname: string) {
 }
 
 export default function GoogleAnalytics() {
-  const pathname = usePathname()
+  const route = usePathname()
+  const params = useSearchParams()
+  // Do not let the analytics library infer searches from the page address.
+  const pathname = route === '/blog' && params.size ? '' : route
   const choice = useAnalyticsConsent()
   const banner = useRef<HTMLElement>(null)
   const showBanner = isAnalyticsEligiblePath(pathname) && choice === null

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { fetchPublishedPosts } from '@/lib/blog-api'
+import { fetchPublishedPosts } from '@/lib/public-blog'
 
 const SITE_URL = 'https://www.alternatefutures.ai'
 

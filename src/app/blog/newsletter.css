@@ -1,0 +1,121 @@
+.af-newsletter {
+  padding-block: 64px;
+  background: var(--deep);
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+.af-newsletter .af-newsletter-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+}
+
+.af-newsletter-copy h2 {
+  margin: 0 0 8px;
+  color: white;
+  font: 400 44px/1.02 var(--serif);
+  letter-spacing: normal;
+}
+
+.af-newsletter-copy p,
+.af-newsletter-panel [role="status"] {
+  margin: 0;
+  color: #f9f5ee;
+  font: 400 17px/1.5 var(--sans);
+}
+
+.af-newsletter-panel {
+  flex: 0 0 auto;
+  width: min(460px, 100%);
+  font: 400 15px/1.4 var(--sans);
+}
+
+/* Reserve space above the field for its label as well as below for consent. */
+.af-newsletter-panel form {
+  margin-block: -12px;
+  padding-top: 24px;
+}
+
+.af-newsletter-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.af-newsletter-field {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.af-newsletter-field span {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  font-size: 14px;
+}
+
+.af-newsletter-field:has(input:placeholder-shown):not(:focus-within) span { opacity: 0; }
+
+.af-newsletter-field input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 0;
+  background: white;
+  color: var(--ink);
+  font: inherit;
+}
+
+.af-newsletter-field input::placeholder { color: var(--ink); opacity: 1; }
+
+.af-newsletter-row button {
+  padding: 16px 28px;
+  border: 0;
+  border-radius: 999px;
+  background: #f9f5ee;
+  color: var(--blue);
+  font: 600 15px/1.4 var(--sans);
+  cursor: pointer;
+}
+
+.af-newsletter-row button:hover { background: white; color: var(--deep); }
+.af-newsletter-row button[aria-disabled="true"] { cursor: progress; }
+
+.af-newsletter-panel .af-newsletter-note,
+.af-newsletter-panel [role="alert"] {
+  margin: 6px 0 0;
+  color: white;
+  font: 400 14px/1.4 var(--sans);
+}
+
+.af-newsletter-panel [role="alert"] { margin-top: 12px; font-weight: 600; }
+.af-newsletter-panel a { color: white; text-decoration: underline; text-underline-offset: .18em; }
+
+.af-newsletter .af-newsletter-panel :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+@media (max-width: 960px) {
+  .af-newsletter { padding-block: 48px; }
+  .af-newsletter .af-newsletter-inner { flex-direction: column; align-items: flex-start; }
+  .af-newsletter-copy h2 { font-size: clamp(36px, 6vw, 44px); }
+  .af-newsletter-field input { font-size: 16px; }
+}
+
+@media (max-width: 540px) {
+  .af-newsletter-row { flex-direction: column; align-items: stretch; }
+  .af-newsletter-panel form { margin-block: 0; padding-top: 0; }
+  .af-newsletter-field span { position: static; display: block; margin-bottom: 6px; }
+  .af-newsletter-field:has(input:placeholder-shown):not(:focus-within) span { opacity: 1; }
+  .af-newsletter-panel .af-newsletter-note { margin-top: 12px; }
+}
+
+@media (forced-colors: active) {
+  .af-newsletter-row button, .af-newsletter-field input { border: 1px solid ButtonText; }
+  .af-newsletter .af-newsletter-panel :focus-visible { outline-color: Highlight; }
+}

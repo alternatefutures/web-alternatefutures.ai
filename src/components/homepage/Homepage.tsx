@@ -7,19 +7,11 @@ import { PlatformDiagram, StateMap } from './Diagrams'
 import Grass from './Grass'
 import CallVines from './CallVines'
 import Sky from './Sky'
+import { SiteFooter, SiteHeader } from './SiteNavigation'
 import { CoreValues, ProblemStory } from './ScrollStories'
 import {
-  audiences, cloudsUrl, docsUrl, educationUrl, industries, products, trackerUrl,
+  audiences, cloudsUrl, industries, products, trackerUrl,
 } from './content'
-
-const navigation = [
-  ['Why us', '#why-us'],
-  ["Who it's for", '#who-its-for'],
-  ['Products', '#products'],
-  ['Education', educationUrl],
-  ['Blog', '/blog'],
-  ['Docs', docsUrl],
-]
 
 const capabilities = [
   ['Unified management', 'Deploy websites, applications and AI agent swarms through one interface.'],
@@ -36,46 +28,10 @@ const communityStats = [
 
 const communityNeeds = ['Land', 'Water', 'Power', 'Data ownership', 'Construction resources', 'Economic development goals']
 
-const contacts = [
-  ['Email', 'system@alternatefutures.ai', 'mailto:system@alternatefutures.ai'],
-  ['Documentation', 'docs.alternatefutures.ai', docsUrl],
-  ['CLI on npm', '@alternatefutures/cli', 'https://www.npmjs.com/package/@alternatefutures/cli'],
-  ['SDK on npm', '@alternatefutures/sdk', 'https://www.npmjs.com/package/@alternatefutures/sdk'],
-  ['GitHub', 'github.com/alternatefutures', 'https://github.com/alternatefutures'],
-]
-
 export default function Homepage() {
   const [demoOpen, setDemoOpen] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [paused, setPaused] = useState(false)
   const page = useRef<HTMLDivElement>(null)
-  const menu = useRef<HTMLButtonElement>(null)
-  const header = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const desktop = window.matchMedia('(min-width: 900px)')
-    const close = () => setMenuOpen(false)
-    const dismiss = (event: Event) => {
-      if (!header.current?.contains(event.target as Node)) close()
-    }
-    const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
-      close()
-      menu.current?.focus()
-    }
-    desktop.addEventListener('change', close)
-    document.addEventListener('pointerdown', dismiss)
-    document.addEventListener('focusin', dismiss)
-    document.addEventListener('keydown', escape)
-    return () => {
-      desktop.removeEventListener('change', close)
-      document.removeEventListener('pointerdown', dismiss)
-      document.removeEventListener('focusin', dismiss)
-      document.removeEventListener('keydown', escape)
-    }
-  }, [menuOpen])
-
   useEffect(() => {
     if (paused || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return
 
@@ -93,40 +49,10 @@ export default function Homepage() {
     return () => observer.disconnect()
   }, [paused])
 
-  function openDemo() {
-    if (menuOpen) {
-      // The dialog should return focus to a visible control when it closes.
-      menu.current?.focus()
-      setMenuOpen(false)
-    }
-    setDemoOpen(true)
-  }
-
   return (
     <>
       <div className="v4-page" ref={page} data-motion-paused={paused || undefined}>
-        <div role="navigation" aria-label="Skip links"><a className="v4-skip" href="#main-content">Skip to content</a></div>
-        <header className="v4-header" ref={header}>
-          <div className="v4-shell v4-header-row">
-            <Link className="v4-wordmark v4-header-brand" href="/">
-              <img src="/assets/logo.svg" alt="" width="35" height="32" />
-              Alternate Futures
-            </Link>
-            <button ref={menu} className="v4-menu" type="button" aria-controls="v4-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-              {menuOpen ? 'Close' : 'Menu'}
-            </button>
-            <nav
-              id="v4-navigation"
-              aria-label="Main navigation"
-              data-open={menuOpen}
-            >
-              {navigation.map(([label, href]) => href.startsWith('#')
-                ? <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
-                : <Link key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</Link>)}
-              <button className="v4-button v4-button-small" type="button" aria-haspopup="dialog" onClick={openDemo}>Book a demo</button>
-            </nav>
-          </div>
-        </header>
+        <SiteHeader onDemo={() => setDemoOpen(true)} />
 
         <main id="main-content" tabIndex={-1}>
           <section className="v4-hero" aria-labelledby="v4-hero">
@@ -269,7 +195,7 @@ export default function Homepage() {
             <CallVines paused={paused} />
             <div className="v4-shell" data-reveal>
               <h2 id="v4-call">Ready to learn more about secure, sustainable, affordable compute?</h2>
-              <button className="v4-button v4-button-light" type="button" aria-haspopup="dialog" onClick={openDemo}>Book a call</button>
+              <button className="v4-button v4-button-light" type="button" aria-haspopup="dialog" onClick={() => setDemoOpen(true)}>Book a call</button>
             </div>
           </section>
 
@@ -288,32 +214,7 @@ export default function Homepage() {
           </section>
         </main>
 
-        <footer className="v4-footer">
-          <div className="v4-shell">
-            <div className="v4-footer-main">
-              <div>
-                <h2>Connect with us</h2>
-                <p>Questions, partnerships or a demo. We’d like to hear from you.</p>
-              </div>
-              <dl>
-                {contacts.map(([label, name, href]) => (
-                  <div key={label}><dt className="v4-label">{label}</dt><dd><a href={href}>{name}</a></dd></div>
-                ))}
-              </dl>
-            </div>
-            <div className="v4-footer-base">
-              <Link className="v4-wordmark" href="/">Alternate Futures</Link>
-              <div>
-                <Link href="/consulting">Consulting</Link>
-                <a href="/privacy">Privacy Policy</a>
-                <a href="/privacy#privacy-choices">Privacy choices</a>
-                <a href="/terms">Terms of Service</a>
-                <a href="/accessibility">Accessibility</a>
-                <small>© 2026 Alternate Futures</small>
-              </div>
-            </div>
-          </div>
-        </footer>
+        <SiteFooter />
       </div>
 
       <RequestAccessModal isOpen={demoOpen} onClose={() => setDemoOpen(false)} source="get-in-touch" />
