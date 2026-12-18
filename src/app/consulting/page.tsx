@@ -97,7 +97,7 @@ export default function ConsultingPage() {
       <Header activePage="consulting" />
 
       <div className="consulting-scrollable">
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <section className="consulting-hero">
             <div className="consulting-shell consulting-hero-grid">
               <div className="consulting-hero-copy">
@@ -115,13 +115,13 @@ export default function ConsultingPage() {
                     Start with the hard problem <Arrow />
                   </a>
                   <a href="#ways-to-work" className="consulting-button consulting-button-text">
-                    See how we work ↓
+                    See how we work <span aria-hidden="true">↓</span>
                   </a>
                 </div>
               </div>
 
-              <div className="consulting-hero-system" aria-label="A prototype becoming a trusted production system">
-                <div className="consulting-system-label">FROM PROMISING TO PRODUCTION</div>
+              <div className="consulting-hero-system" role="group" aria-labelledby="consulting-system-title">
+                <div className="consulting-system-label" id="consulting-system-title">FROM PROMISING TO PRODUCTION</div>
                 <div className="consulting-system-stage consulting-system-stage-start">
                   <span>START</span>
                   <strong>A prototype that works sometimes</strong>
@@ -290,7 +290,7 @@ export default function ConsultingPage() {
             </div>
           </section>
 
-          <section className="consulting-engagements" id="ways-to-work" aria-labelledby="consulting-engagements-title">
+          <section className="consulting-engagements" id="ways-to-work" tabIndex={-1} aria-labelledby="consulting-engagements-title">
             <div className="consulting-shell">
               <div className="consulting-section-heading">
                 <p className="consulting-eyebrow">WAYS TO WORK TOGETHER</p>

@@ -56,7 +56,7 @@ export default function ProductsPage() {
       <Header activePage="products" />
 
       <div className="products-scrollable">
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <section className="products-hero">
             <div className="products-shell products-hero-grid">
               <div className="products-hero-copy">
@@ -70,7 +70,7 @@ export default function ProductsPage() {
                   for people and answer engines, and agents that can complete
                   real-world tasks.
                 </p>
-                <a href="#product-portfolio" className="products-text-link">Meet the products ↓</a>
+                <a href="#product-portfolio" className="products-text-link">Meet the products <span aria-hidden="true">↓</span></a>
               </div>
               <div className="products-hero-orbit" aria-hidden="true">
                 <span className="products-orbit-core">AF</span>
@@ -107,10 +107,10 @@ export default function ProductsPage() {
             </div>
           </section>
 
-        <section className="products-list-section">
-        <div className="products-shell products-list-heading" id="product-portfolio">
+        <section className="products-list-section" id="product-portfolio" tabIndex={-1} aria-labelledby="product-portfolio-title">
+        <div className="products-shell products-list-heading">
           <p className="products-eyebrow">THE PRODUCT PORTFOLIO</p>
-          <h2>Built to be used, not just admired.</h2>
+          <h2 id="product-portfolio-title">Built to be used, not just admired.</h2>
           <p>Start with what is slowing you down today. Each product solves a different part of the path from an idea to a working outcome.</p>
         </div>
         <div className="products-list-content">
@@ -120,11 +120,11 @@ export default function ProductsPage() {
               <div className="alternate-clouds-card-copy">
                 <p className="alternate-clouds-label">DISTRIBUTED CLOUD INFRASTRUCTURE</p>
                 <div className="alternate-clouds-title-row">
-                  <h2>Alternate Clouds</h2>
+                  <h3>Alternate Clouds</h3>
                   <span className="alternate-clouds-beta">BETA</span>
                 </div>
                 <p className="alternate-clouds-tagline">Deploy apps, agents, models, and sites across CPU, GPU, and storage.</p>
-                <span className="alternate-clouds-card-link">Deploy with Alternate Clouds ↗</span>
+                <span id="clouds-card-link" className="alternate-clouds-card-link">Deploy with Alternate Clouds <span aria-hidden="true">↗</span></span>
               </div>
               <div className="alternate-clouds-preview">
                 <div className="alternate-clouds-preview-frame">
@@ -143,7 +143,7 @@ export default function ProductsPage() {
             <div className="product-card answerready-card">
               <div className="answerready-card-header">
                 <p className="answerready-label">AN ALTERNATE FUTURES PRODUCT</p>
-                <h2 className="answerready-title">Answer<span>Ready</span></h2>
+                <h3 className="answerready-title">Answer<span>Ready</span></h3>
                 <p className="answerready-tagline">Make your best pages clear, useful, and ready to retrieve.</p>
                 <div className="answerready-orbit" aria-hidden="true">
                   <span></span>
@@ -158,13 +158,13 @@ export default function ProductsPage() {
                   <span>PUBLISH-READY ANSWER</span>
                   <p>Price, scope, evidence, and the next step.</p>
                 </div>
-                <span className="answerready-card-link">Explore AnswerReady ↗</span>
+                <span id="answerready-card-link" className="answerready-card-link">Explore AnswerReady <span aria-hidden="true">↗</span></span>
               </div>
             </div>
           </a>
 
           {/* Printshot Card */}
-          <div className="product-card printshot-card" aria-label="Printshot, a social commerce agent in development">
+          <article className="product-card printshot-card" aria-label="Printshot, a social commerce agent in development">
             <div className="printshot-card-header">
               <div className="printshot-status">IN DEVELOPMENT</div>
               <p className="printshot-label">SOCIAL COMMERCE AGENT</p>
@@ -176,11 +176,11 @@ export default function ProductsPage() {
             <div className="printshot-card-content">
               <h3>From “I want that” to a completed order.</h3>
               <p>Printshot is being designed to help people discover, confirm, and buy products without breaking the conversation.</p>
-              <div className="printshot-steps" aria-label="See, confirm, and ship">
-                <span>SEE</span><i>→</i><span>CONFIRM</span><i>→</i><span>SHIP</span>
+              <div className="printshot-steps">
+                <span>SEE</span><i aria-hidden="true">→</i><span>CONFIRM</span><i aria-hidden="true">→</i><span>SHIP</span>
               </div>
             </div>
-          </div>
+          </article>
         </div>
       </section>
 
@@ -193,11 +193,11 @@ export default function ProductsPage() {
               <div className="products-start-options">
                 <a href="https://clouds.alternatefutures.ai">
                   <span>I need somewhere to run it.</span>
-                  <strong>Start deploying on Alternate Clouds ↗</strong>
+                  <strong>Start deploying on Alternate Clouds <span aria-hidden="true">↗</span></strong>
                 </a>
                 <a href="https://answerready.alternatefutures.ai/#checker">
                   <span>I need people and AI systems to understand it.</span>
-                  <strong>Check a page with AnswerReady ↗</strong>
+                  <strong>Check a page with AnswerReady <span aria-hidden="true">↗</span></strong>
                 </a>
               </div>
             </div>

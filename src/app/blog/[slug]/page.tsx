@@ -1,7 +1,7 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { marked } from 'marked'
+import { articleImage, renderArticle } from '../article'
 import { fetchPostBySlug, fetchPublishedPosts } from '@/lib/blog-api'
 
 interface PostPageProps {
@@ -37,6 +37,7 @@ export async function generateMetadata({
   }
 
   const title = post.seoTitle || post.title
+  const cover = articleImage(post.coverImage)
   const description = post.seoDescription || post.excerpt || ''
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.alternatefutures.ai'
   const postUrl = `${siteUrl}/blog/${post.slug}`
@@ -52,8 +53,8 @@ export async function generateMetadata({
       publishedTime: post.publishedAt || undefined,
       authors: post.authorName ? [post.authorName] : undefined,
       tags: post.tags.map((t) => t.name),
-      images: post.coverImage
-        ? [{ url: post.coverImage, width: 1200, height: 630 }]
+      images: cover
+        ? [{ url: cover, width: 1200, height: 630 }]
         : undefined,
       url: postUrl,
     },
@@ -61,7 +62,7 @@ export async function generateMetadata({
       card: 'summary_large_image',
       title,
       description,
-      images: post.coverImage ? [post.coverImage] : undefined,
+      images: cover ? [cover] : undefined,
     },
   }
 }
@@ -74,7 +75,8 @@ export default async function BlogPostPage({ params }: PostPageProps) {
     notFound()
   }
 
-  const htmlContent = marked.parse(post.content)
+  const htmlContent = renderArticle(post.content)
+  const cover = articleImage(post.coverImage)
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.alternatefutures.ai'
   const postUrl = `${siteUrl}/blog/${post.slug}`
   const shareText = encodeURIComponent(post.title)
@@ -85,7 +87,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
     '@type': 'Article',
     headline: post.title,
     description: post.seoDescription || post.excerpt || undefined,
-    image: post.coverImage ? [post.coverImage] : undefined,
+    image: cover ? [new URL(cover, siteUrl).href] : undefined,
     datePublished: post.publishedAt || undefined,
     author: post.authorName
       ? { '@type': 'Person', name: post.authorName }
@@ -108,13 +110,13 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         }}
       />
       <Link href="/blog" className="blog-post-back">
-        ← Back to Blog
+        <span aria-hidden="true">←</span> Back to Blog
       </Link>
 
-      {post.coverImage && (
+      {cover && (
         <img
-          src={post.coverImage}
-          alt={post.title}
+          src={cover}
+          alt=""
           className="blog-post-cover"
         />
       )}
@@ -124,7 +126,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           {post.tags.map((tag) => (
             <Link
               key={tag.id}
-              href={`/blog?tag=${tag.slug}`}
+              href={`/blog?tag=${encodeURIComponent(tag.slug)}`}
               className="blog-tag-chip"
             >
               {tag.name}
@@ -148,11 +150,12 @@ export default async function BlogPostPage({ params }: PostPageProps) {
         dangerouslySetInnerHTML={{ __html: htmlContent }}
       />
 
-      <div className="blog-post-share">
-        <h3>Share this post</h3>
+      <nav className="blog-post-share" aria-labelledby="post-share-title">
+        <h2 id="post-share-title">Share this post</h2>
         <div className="blog-post-share-links">
           <a
             href={`https://x.com/intent/tweet?text=${shareText}&url=${shareUrl}`}
+            aria-label="Share on X / Twitter (opens in a new tab)"
             target="_blank"
             rel="noopener noreferrer"
             className="blog-share-btn"
@@ -161,6 +164,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           </a>
           <a
             href={`https://bsky.app/intent/compose?text=${shareText}%20${shareUrl}`}
+            aria-label="Share on Bluesky (opens in a new tab)"
             target="_blank"
             rel="noopener noreferrer"
             className="blog-share-btn"
@@ -169,6 +173,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           </a>
           <a
             href={`https://www.linkedin.com/sharing/share-offsite/?url=${shareUrl}`}
+            aria-label="Share on LinkedIn (opens in a new tab)"
             target="_blank"
             rel="noopener noreferrer"
             className="blog-share-btn"
@@ -176,7 +181,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
             LinkedIn
           </a>
         </div>
-      </div>
+      </nav>
     </article>
   )
 }

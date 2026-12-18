@@ -127,17 +127,14 @@ Current security implementations:
 - `Permissions-Policy` - Feature access restrictions
 
 ### Privacy
-- **No analytics** or tracking code
-- **No cookies** or local storage
-- **No server-side logging** of user data
-- **No third-party requests** (except social links on click)
-- **Static site generation** - No server-side processing
+- Public pages use optional Google Analytics only after a current affirmative choice.
+- A first-party cookie records acceptance or refusal for up to 180 days. Staff sign-in uses separate session cookies.
+- The contact service uses Resend for correspondence. Marketing requires a separate opt-in.
+- Infrastructure may process request and security logs. See the [Privacy & Cookie Notice](https://www.alternatefutures.ai/privacy) for details.
 
 ### Infrastructure
-- **IPFS deployment** - Censorship resistant
-- **Static export** - Reduced attack surface
-- **Dependency scanning** - Automated via Dependabot
-- **Minimal dependencies** - Reduced supply chain risk
+- Next.js serves static pages, dynamic routes and server-side endpoints.
+- The production build runs in a container on Alternate Clouds.
 
 ## Acknowledgments
 

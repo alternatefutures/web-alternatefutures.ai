@@ -438,3 +438,44 @@ img {
 
     /* Footer styles are in Footer.css */
 }
+/* Keep keyboard focus visible over light surfaces, dark footers and page photography. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid #0000af;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px white, 0 0 0 7px white;
+}
+:where(a, button, input, select, textarea, summary, [tabindex]) {
+    scroll-margin-block: 6rem 1rem;
+}
+.skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    z-index: 10100;
+    padding: 14px 18px;
+    background: #fff;
+    color: #0000af;
+    font: 600 1rem/1.4 "Instrument Sans", sans-serif;
+    text-decoration: underline;
+    transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+.header .nav { min-width: 0; margin-left: 1rem; }
+.header .nav-links { flex-wrap: wrap; justify-content: flex-end; }
+.header .nav-link { min-height: 24px; }
+.header .nav-link:hover { opacity: 1; text-decoration: underline; }
+@media (max-width: 48rem), (max-height: 32rem) {
+    .header { position: static; }
+    .header .nav-links { gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    html, body, *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+@media (forced-colors: active) {
+    :focus-visible { outline: 3px solid Highlight !important; box-shadow: none !important; }
+}

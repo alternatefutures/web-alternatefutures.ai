@@ -6,13 +6,17 @@ import { values } from './content'
 const problemMotion = '(min-width: 761px) and (min-height: 621px) and (prefers-reduced-motion: no-preference)'
 const valuesMotion = '(min-width: 901px) and (min-height: 621px) and (prefers-reduced-motion: no-preference)'
 
-function usePinnedScroll(query: string, update: (progress: number, entered: boolean) => void, snap = false) {
+function usePinnedScroll(query: string, paused: boolean, update: (progress: number, entered: boolean) => void, snap = false) {
   const section = useRef<HTMLElement>(null)
   const [pinned, setPinned] = useState(false)
 
   useEffect(() => {
     const element = section.current
     if (!element) return
+    if (paused) {
+      setPinned(false)
+      return
+    }
     const media = window.matchMedia(query)
     const root = document.documentElement
     let frame = 0
@@ -52,7 +56,7 @@ function usePinnedScroll(query: string, update: (progress: number, entered: bool
       media.removeEventListener('change', setMode)
       cancelAnimationFrame(frame)
     }
-  }, [query, snap, update])
+  }, [query, paused, snap, update])
 
   return { section, pinned }
 }
@@ -96,7 +100,7 @@ const resources = [
   ['Water', '/homepage-motion/problem-water.svg'],
 ]
 
-export function ProblemStory() {
+export function ProblemStory({ paused }: { paused: boolean }) {
   const [stage, setStage] = useState(1)
   const [entered, setEntered] = useState(false)
   const pin = useRef<HTMLDivElement>(null)
@@ -105,7 +109,17 @@ export function ProblemStory() {
     setStage(progress < .2 ? 1 : progress < .5 ? 2 : 3)
     setEntered(isEntered)
   }, [])
-  const { section, pinned } = usePinnedScroll(problemMotion, updateStage)
+  const { section, pinned } = usePinnedScroll(problemMotion, paused, updateStage)
+
+  // Tab and Shift+Tab can enter the collage before its scroll stage is visible.
+  function showHeadlines() {
+    if (!pinned || !section.current) return
+    const bounds = section.current.getBoundingClientRect()
+    const travel = bounds.height - window.innerHeight
+    if (travel <= 0 || (-bounds.top >= travel * .2 && -bounds.top < travel * .5)) return
+    window.scrollTo({ top: window.scrollY + bounds.top + travel * .35, behavior: 'instant' })
+    updateStage(.35, true)
+  }
 
   useEffect(() => {
     const panel = pin.current
@@ -123,20 +137,20 @@ export function ProblemStory() {
   }, [pinned])
 
   return (
-    <section ref={section} className="v4-problem" id="why-us" aria-labelledby="v4-problem" data-stage={stage} data-entered-stage={entered}>
+    <section ref={section} className="v4-problem" id="why-us" tabIndex={-1} aria-labelledby="v4-problem" data-stage={stage} data-entered-stage={entered}>
       <div className="v4-sticky v4-shell" ref={pin}>
         <h2 id="v4-problem" ref={title}>Today’s AI is not built for <em>you</em>.</h2>
         <div className="v4-stage">
-          <ul className="v4-collage" aria-label="Recent headlines" inert={pinned && stage !== 2}>
+          <ul className="v4-collage" aria-label="Recent headlines" onFocus={showHeadlines}>
             {stories.map(({ publisher, title, date, url, image, width, height }) => (
               <li key={publisher}>
                 <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${publisher}, ${date}: ${title} (opens in a new tab)`}>
-                  <img src={image} alt="" width={width} height={height} decoding="async" />
+                  <img src={image} alt={title} width={width} height={height} decoding="async" />
                 </a>
               </li>
             ))}
           </ul>
-          <div className="v4-problem-lines" inert={pinned && stage !== 3}>
+          <div className="v4-problem-lines">
             <p>The race to build more powerful AI comes at a cost.</p>
             <ul className="v4-problem-resources" aria-label="Resources used to build AI">
               {resources.map(([label, src]) => (
@@ -158,21 +172,21 @@ export function ProblemStory() {
 
 const updateValueIndex = (progress: number) => Math.min(values.length - 1, Math.floor(progress * values.length))
 
-export function CoreValues() {
+export function CoreValues({ paused }: { paused: boolean }) {
   const [active, setActive] = useState(0)
   const updateActive = useCallback((progress: number) => {
     setActive(updateValueIndex(progress))
   }, [])
-  const { section, pinned } = usePinnedScroll(valuesMotion, updateActive, true)
+  const { section } = usePinnedScroll(valuesMotion, paused, updateActive, true)
 
-  function selectValue(index: number) {
+  function selectValue(index: number, keyboard: boolean) {
     const bounds = section.current?.getBoundingClientRect()
     if (!bounds) return
 
     const travel = bounds.height - window.innerHeight
     window.scrollTo({
       top: window.scrollY + bounds.top + travel * (index + 0.5) / values.length,
-      behavior: 'smooth',
+      behavior: keyboard ? 'instant' : 'smooth',
     })
   }
 
@@ -185,7 +199,7 @@ export function CoreValues() {
           <ol className="v4-value-nav" aria-label="Core values">
             {values.map(({ id, label }, index) => (
               <li key={id}>
-                <button type="button" aria-controls={id} aria-current={index === active ? 'step' : undefined} onClick={() => selectValue(index)}>
+                <button type="button" aria-controls={id} aria-current={index === active ? 'step' : undefined} onClick={(event) => selectValue(index, event.detail === 0)}>
                   <span aria-hidden="true">0{index + 1}</span>{label}
                 </button>
                 <div className="v4-value-track" aria-hidden="true"><span /></div>
@@ -195,7 +209,7 @@ export function CoreValues() {
         </div>
         <div className="v4-value-cards">
           {values.map(({ id, label, lead, emphasis, body, proof }, index) => (
-            <article className="v4-value-card" id={id} key={id} inert={pinned && index !== active} data-position={index < active ? 'before' : index === active ? 'current' : 'after'}>
+            <article className="v4-value-card" id={id} key={id} data-position={index < active ? 'before' : index === active ? 'current' : 'after'}>
               <p className="v4-label">0{index + 1} · {label}</p>
               <div>
                 <h3>{lead}<br /><em>{emphasis}</em></h3>

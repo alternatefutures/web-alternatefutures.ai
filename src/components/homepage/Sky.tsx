@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useMotionPause } from './useMotionPause'
 
 const designHeight = 838
 const cloudVisibility = 1.15
@@ -136,10 +137,12 @@ function prepareCloudTile(image: HTMLImageElement, reinforcement: number): Canva
   return tile
 }
 
-export default function Sky({ scene }: { scene: keyof typeof skyLayouts }) {
+export default function Sky({ scene, paused }: { scene: keyof typeof skyLayouts; paused: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const control = useMotionPause(paused)
 
   useEffect(() => {
+    const playback = control.current
     const canvas = canvasRef.current
     const section = canvas?.parentElement
     const copy = section?.querySelector(scene === 'hero' ? '.v4-hero-content' : '.v4-statement-content')
@@ -221,7 +224,7 @@ export default function Sky({ scene }: { scene: keyof typeof skyLayouts }) {
         elapsed = 0
         draw()
       }
-      if (visible && !document.hidden && !motion.matches) frame = requestAnimationFrame(animate)
+      if (visible && !document.hidden && !motion.matches && !playback.paused) frame = requestAnimationFrame(animate)
     }
 
     const viewport = new IntersectionObserver(([entry]) => {
@@ -240,10 +243,12 @@ export default function Sky({ scene }: { scene: keyof typeof skyLayouts }) {
       layer.image.src = layer.source
     }
     resize()
+    playback.sync = sync
     document.addEventListener('visibilitychange', sync)
     motion.addEventListener('change', sync)
 
     return () => {
+      playback.sync = undefined
       cancelAnimationFrame(frame)
       viewport.disconnect()
       size.disconnect()
@@ -251,7 +256,7 @@ export default function Sky({ scene }: { scene: keyof typeof skyLayouts }) {
       document.removeEventListener('visibilitychange', sync)
       motion.removeEventListener('change', sync)
     }
-  }, [scene])
+  }, [scene, control])
 
   return <canvas ref={canvasRef} className="v4-sky" aria-hidden="true" />
 }

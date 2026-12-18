@@ -306,7 +306,7 @@
   transition: background 160ms ease, color 160ms ease;
 }
 
-.ar-tool-card:hover {
+.ar-tool-card:is(:hover, :focus-visible) {
   background: var(--ar-blue);
   color: var(--ar-white);
 }
@@ -317,7 +317,7 @@
   font-weight: 600;
 }
 
-.ar-tool-card:hover > span {
+.ar-tool-card:is(:hover, :focus-visible) > span {
   color: var(--ar-peach);
 }
 
@@ -336,7 +336,7 @@
   line-height: 1.45;
 }
 
-.ar-tool-card:hover p {
+.ar-tool-card:is(:hover, :focus-visible) p {
   color: rgba(255, 255, 255, 0.78);
 }
 
@@ -346,7 +346,7 @@
   font-size: 14px;
 }
 
-.ar-tool-card:hover strong {
+.ar-tool-card:is(:hover, :focus-visible) strong {
   color: var(--ar-white);
 }
 
@@ -472,7 +472,7 @@
 
 .ar-before-card > span,
 .ar-publish-card > span {
-  color: var(--ar-terra);
+  color: #953400;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.16em;
@@ -494,6 +494,7 @@
 }
 
 .ar-network {
+  --ar-terra: #953400;
   padding: clamp(80px, 9vw, 130px) 0;
   background: var(--ar-peach);
 }
@@ -629,18 +630,11 @@
 
   .ar-page > .header .nav {
     min-width: 0;
-    overflow-x: auto;
     justify-content: flex-start;
-    scrollbar-width: none;
-  }
-
-  .ar-page > .header .nav::-webkit-scrollbar {
-    display: none;
   }
 
   .ar-page > .header .nav-links {
-    width: max-content;
-    gap: 16px;
+    gap: 12px 16px;
   }
 
   .ar-page > .header .nav-link {
@@ -692,7 +686,7 @@
   }
 
   .ar-page > .header .nav-link {
-    font-size: 11.5px;
+    font-size: 13px;
   }
 
   .ar-actions,
@@ -726,4 +720,8 @@
   .ar-price-top strong {
     font-size: 60px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-button:hover { transform: none; }
 }

@@ -23,6 +23,7 @@ const DEFAULTS = {
   density: 1,           // blade count multiplier
   haze: '#F9F5EE',      // colour distant grass fades toward — match the section background (Cream)
   interactive: true,    // blades part around the cursor
+  paused: false,
   maxBlades: 60000,     // hard cap (desktop); mobile is capped lower automatically
   maxDpr: 2,
   seed: 7,
@@ -367,7 +368,7 @@ function mountGrass(target, options = {}) {
   // ---------- pointer ----------
   const pointer = { x: 0, z: -10, targetX: 0, targetZ: -10, target: 0, strength: 0 };
   function onPointer(e) {
-    if (!opts.interactive || reduceMotion?.matches || e.pointerType === 'touch') return;
+    if (!opts.interactive || opts.paused || reduceMotion?.matches || e.pointerType === 'touch') return;
     const rect = canvas.getBoundingClientRect();
     const inside = e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom;
     pointer.target = inside ? 0.43 : 0;
@@ -442,12 +443,17 @@ function mountGrass(target, options = {}) {
     gl.bindVertexArray(null);
   }
 
-  let running = false, raf = 0, lastTime = 4000, visible = true;
-  function loop(now) { lastTime = now; draw(now); raf = requestAnimationFrame(loop); }
+  let running = false, raf = 0, lastTime = 4000, visible = true, previousFrame = 0;
+  function loop(now) {
+    if (previousFrame) lastTime += now - previousFrame;
+    previousFrame = now;
+    draw(lastTime);
+    raf = requestAnimationFrame(loop);
+  }
   function update() {
-    const shouldRun = visible && !document.hidden && !(reduceMotion && reduceMotion.matches);
+    const shouldRun = visible && !document.hidden && !opts.paused && !reduceMotion?.matches;
     if (shouldRun && !running) { running = true; raf = requestAnimationFrame(loop); }
-    else if (!shouldRun && running) { running = false; cancelAnimationFrame(raf); }
+    else if (!shouldRun && running) { running = false; previousFrame = 0; pointer.target = 0; cancelAnimationFrame(raf); }
     if (!running) draw(lastTime);
   }
 
@@ -468,7 +474,7 @@ function mountGrass(target, options = {}) {
       Object.assign(opts, next);
       if ('haze' in next) haze = hexToRgb(opts.haze);
       if (rebuild) buildField();
-      if (!running) draw(lastTime);
+      update();
     },
     destroy() {
       running = false; cancelAnimationFrame(raf);
