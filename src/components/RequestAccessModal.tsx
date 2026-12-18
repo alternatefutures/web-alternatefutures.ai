@@ -27,22 +27,25 @@ export default function RequestAccessModal({ isOpen, onClose, source = 'request-
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle')
 
-  // Prevent body scroll when modal is open
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden'
-      document.body.style.position = 'fixed'
-      document.body.style.width = '100%'
-    } else {
-      document.body.style.overflow = ''
-      document.body.style.position = ''
-      document.body.style.width = ''
-    }
+    setFormData((current) => ({ ...current, source }))
+  }, [source])
+
+  useEffect(() => {
+    if (!isOpen) return
+
+    const { style } = document.body
+    const original = { overflow: style.overflow, position: style.position, top: style.top, width: style.width }
+    const scrollY = window.scrollY
+
+    style.overflow = 'hidden'
+    style.position = 'fixed'
+    style.top = `-${scrollY}px`
+    style.width = '100%'
 
     return () => {
-      document.body.style.overflow = ''
-      document.body.style.position = ''
-      document.body.style.width = ''
+      Object.assign(style, original)
+      window.scrollTo({ top: scrollY, behavior: 'instant' })
     }
   }, [isOpen])
 
@@ -107,8 +110,14 @@ export default function RequestAccessModal({ isOpen, onClose, source = 'request-
           ×
         </button>
 
-        <h2 className="modal-title" id="request-access-title">Request Access</h2>
-        <p className="modal-subtitle">Fill out the form below and we'll get back to you soon.</p>
+        <h2 className="modal-title" id="request-access-title">
+          {source === 'get-in-touch' ? 'Talk with Alternate Futures' : 'Request Access'}
+        </h2>
+        <p className="modal-subtitle">
+          {source === 'get-in-touch'
+            ? 'Tell us what you are building and where you need help.'
+            : "Fill out the form below and we'll get back to you soon."}
+        </p>
 
         <form onSubmit={handleSubmit} className="modal-form">
           <div className="form-group">

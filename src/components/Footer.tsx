@@ -61,9 +61,18 @@ const  Footer: React.FC<FooterProps> = ({ variant = 'cream' }) => {
       <div className="footer-content">
         <div className="footer-left">
           <p className="copyright">
-            © 2025 Alternate Futures
-            {' · '}
-            <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy</a>
+            © {new Date().getFullYear()} Alternate Futures
+            <span style={{ margin: '0 12px' }}>·</span>
+            <a href="/privacy" style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy Policy</a>
+            <span style={{ margin: '0 12px' }}>·</span>
+            <a href="/terms" style={{ color: 'inherit', textDecoration: 'underline' }}>Terms of Service</a>
+            <span style={{ margin: '0 12px' }}>·</span>
+            <a
+              href="https://answerready.alternatefutures.ai/?utm_source=alternate-futures&utm_medium=referral&utm_campaign=network-footer"
+              style={{ color: 'inherit', textDecoration: 'underline' }}
+            >
+              AnswerReady
+            </a>
           </p>
         </div>
         <div className="footer-right">
