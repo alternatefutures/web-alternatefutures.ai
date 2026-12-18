@@ -44,22 +44,29 @@ export const products = [
     title: 'Clouds',
     question: 'Happy with your infrastructure but need more scale?',
     deployment: 'Software only. Installs on Kubernetes.',
-    benefits: 'Connect to the Clouds network to buy or sell compute. Standardize AI deployments and operations across distributed networks.',
+    benefits: [
+      'Connect to the Clouds network to buy or sell compute. ',
+      { emphasis: 'Standardize AI deployments and operations across distributed networks.' },
+    ],
     href: '/products/clouds',
   },
   {
     label: 'AF Mobile Hardware',
     title: 'Pods',
-    question: 'Need more control over your compute and data?',
+    question: 'Need to halve your token spend and keep ownership of your data?',
     deployment: 'A privately owned AI compute room, delivered in a shipping container.',
-    benefits: 'Add dedicated capacity where your workloads and data need to run.',
+    emphasizeDeployment: true,
+    benefits: ['Scalable, affordable, trustworthy and sustainable.'],
   },
   {
     label: 'AF Modular Hardware',
     title: 'Community Compute',
     question: 'Need a new way to earn from vacant commercial space?',
     deployment: 'Linked pods or a classic server-room setup.',
-    benefits: 'Bring compute to local businesses and align new capacity with municipal economic development goals.',
+    benefits: [
+      { emphasis: 'Compute local businesses need, without sacrificing water, power or land.' },
+      ' Aligned with municipal economic development plans and data center bans and moratoriums.',
+    ],
     href: '#community-compute',
   },
 ]
@@ -92,22 +99,3 @@ export const stateRows = [
 ]
 
 export const cloudDescription = 'Alternate Clouds is a hybrid-cloud platform for deploying AI agents, models, websites, applications, and services through one dashboard, CLI, and API.'
-
-export const homepageQuestions = [
-  {
-    question: 'What is Alternate Clouds?',
-    answer: cloudDescription,
-  },
-  {
-    question: 'What can I deploy on Alternate Clouds?',
-    answer: 'You can deploy AI agents, model services, web applications, APIs, workers, static sites, and private services from a template or your own containerized project.',
-  },
-  {
-    question: 'What infrastructure does Alternate Clouds support?',
-    answer: 'Alternate Clouds supports CPU and GPU compute, storage, and networking across a mix of distributed cloud and infrastructure providers. Available resources depend on the provider and deployment.',
-  },
-  {
-    question: 'How do I start a deployment?',
-    answer: 'Choose a template or connect your project in the Alternate Clouds dashboard. You can also deploy through the CLI or API using the same platform.',
-  },
-]
