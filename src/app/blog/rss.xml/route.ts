@@ -1,4 +1,5 @@
 import { fetchPublishedPosts, type BlogPost } from '@/lib/public-blog'
+import { publicationName, publicationDescription } from '../publication'
 
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL || 'https://www.alternatefutures.ai'
@@ -36,9 +37,9 @@ export async function GET() {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Alternate Futures Blog</title>
+    <title>${escapeXml(publicationName)}</title>
     <link>${SITE_URL}/blog</link>
-    <description>Insights on decentralized cloud, AI agents, Web3 hosting, and the future of infrastructure.</description>
+    <description>${escapeXml(publicationDescription)}</description>
     <language>en-us</language>
     <atom:link href="${SITE_URL}/blog/rss.xml" rel="self" type="application/rss+xml" />
 ${items}
