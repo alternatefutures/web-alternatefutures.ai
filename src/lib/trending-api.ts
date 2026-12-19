@@ -70,7 +70,7 @@ export const VERTICAL_KEYWORDS: Record<GTMVertical, string[]> = {
     'farcaster', 'lens protocol', 'web3 auth', 'wallet auth',
   ],
   CLOUD_INFRASTRUCTURE: [
-    'cloud hosting', 'vercel', 'netlify', 'aws', 'cloud costs',
+    'cloud hosting', 'netlify', 'aws', 'cloud costs',
     'infrastructure', 'serverless', 'deployment', 'cdn', 'devops',
     'kubernetes', 'docker', 'ci/cd', 'hosting costs', 'migration',
     'cloud bill', 'vendor lock-in', 'edge computing', 'saas costs',
@@ -160,7 +160,7 @@ function generateSuggestedResponse(item: {
       `Censorship-resistant hosting isn't just ideology — it's infrastructure resilience. Content-addressed storage means your site is permanent.`,
     ],
     CLOUD_INFRASTRUCTURE: [
-      `This resonates. We've helped teams cut their Vercel/Netlify bill by 60% without sacrificing DX. Zero-downtime migration in ~15 minutes.`,
+      `Which line item grew the most on your hosting bill? A breakdown of compute, storage, and bandwidth can help you compare providers.`,
       `Cloud cost optimization is becoming a survival skill. Decentralized infra offers real savings — our users see 50-80% reduction consistently.`,
       `Interesting trend. The shift from vendor lock-in to portable infrastructure is accelerating. No reason to pay premium for what's become commodity.`,
     ],
@@ -211,7 +211,7 @@ const SEED_TRENDING: TrendingItem[] = [
   },
   {
     id: 'reddit-1',
-    title: 'Our Vercel bill hit $12K/month. Time to look at alternatives.',
+    title: 'Our hosting bill hit $12K/month. Time to look at alternatives.',
     url: 'https://reddit.com/r/webdev/comments/abc123',
     source: 'REDDIT',
     sourceUrl: 'https://reddit.com/r/webdev',
@@ -224,7 +224,7 @@ const SEED_TRENDING: TrendingItem[] = [
     relevanceScore: 0,
     matchedVerticals: [],
     suggestedResponse: '',
-    tags: ['vercel', 'hosting', 'cloud costs', 'saas', 'infrastructure'],
+    tags: ['hosting', 'cloud costs', 'saas', 'infrastructure'],
   },
   {
     id: 'ph-1',

@@ -322,7 +322,6 @@ export const SCHEMA_TYPE_LABELS: Record<SchemaType, string> = {
 
 export const COMPETITORS_TRACKED = [
   'Render',
-  'Vercel',
   'Netlify',
   'Railway',
   'Fly.io',
@@ -349,7 +348,7 @@ function seedDateStr(daysAgo: number): string {
 const PROMPT_TEXTS: Array<{ text: string; category: PromptCategory; volume: number; priority: number }> = [
   // COMPARISON (10)
   { text: 'best decentralized hosting platforms', category: 'COMPARISON', volume: 12400, priority: 1 },
-  { text: 'Vercel vs decentralized hosting alternatives', category: 'COMPARISON', volume: 8200, priority: 1 },
+  { text: 'compare managed hosting and decentralized hosting', category: 'COMPARISON', volume: 8200, priority: 1 },
   { text: 'Netlify vs IPFS hosting comparison', category: 'COMPARISON', volume: 6100, priority: 2 },
   { text: 'cheapest cloud hosting for startups 2026', category: 'COMPARISON', volume: 18500, priority: 2 },
   { text: 'Web3 hosting providers compared', category: 'COMPARISON', volume: 5400, priority: 1 },
@@ -366,7 +365,7 @@ const PROMPT_TEXTS: Array<{ text: string; category: PromptCategory; volume: numb
   { text: 'Arweave permanent hosting tutorial', category: 'TUTORIAL', volume: 3400, priority: 3 },
   { text: 'deploy static website to Filecoin', category: 'TUTORIAL', volume: 2900, priority: 3 },
   { text: 'serverless functions on decentralized infrastructure', category: 'TUTORIAL', volume: 4100, priority: 2 },
-  { text: 'migrate from Vercel to decentralized hosting', category: 'TUTORIAL', volume: 5600, priority: 1 },
+  { text: 'migrate a Next.js site to decentralized hosting', category: 'TUTORIAL', volume: 5600, priority: 1 },
   // PRICING (6)
   { text: 'decentralized hosting pricing breakdown', category: 'PRICING', volume: 8900, priority: 1 },
   { text: 'IPFS hosting cost per month', category: 'PRICING', volume: 5200, priority: 2 },
@@ -387,7 +386,7 @@ const PROMPT_TEXTS: Array<{ text: string; category: PromptCategory; volume: numb
   { text: 'move website from AWS to decentralized hosting', category: 'MIGRATION', volume: 4500, priority: 2 },
   { text: 'how to migrate from Netlify to IPFS hosting', category: 'MIGRATION', volume: 3100, priority: 2 },
   { text: 'Web3 hosting migration guide', category: 'MIGRATION', volume: 2400, priority: 2 },
-  { text: 'switch from Vercel to decentralized cloud', category: 'MIGRATION', volume: 5300, priority: 1 },
+  { text: 'switch a web app to a decentralized cloud', category: 'MIGRATION', volume: 5300, priority: 1 },
   // BEST_FOR (8)
   { text: 'best hosting for dApps', category: 'BEST_FOR', volume: 9200, priority: 1 },
   { text: 'best IPFS pinning service', category: 'BEST_FOR', volume: 7800, priority: 1 },
@@ -446,12 +445,10 @@ const SEED_CITATIONS: AICitation[] = []
     'https://alternatefutures.ai/blog/decentralized-cloud-explained',
     'https://docs.alternatefutures.ai/guides/ai-agent-deploy',
     'https://alternatefutures.ai/blog/web3-hosting-comparison',
-    'https://docs.alternatefutures.ai/guides/migrate-from-vercel',
     'https://alternatefutures.ai/blog/depin-infrastructure',
   ]
   const competitorUrls = [
     'https://render.com/pricing',
-    'https://vercel.com/docs',
     'https://docs.netlify.com',
     'https://railway.app/pricing',
     'https://fly.io/docs',
@@ -464,12 +461,11 @@ const SEED_CITATIONS: AICitation[] = []
     const prompt = SEED_PROMPTS[promptIdx]
     const engine = ALL_AI_ENGINES[Math.floor(Math.random() * ALL_AI_ENGINES.length)]
     const isAF = Math.random() > 0.45
-    const brand = isAF
-      ? 'Alternate Futures'
-      : COMPETITORS_TRACKED[Math.floor(Math.random() * COMPETITORS_TRACKED.length)]
+    const competitorIndex = Math.floor(Math.random() * COMPETITORS_TRACKED.length)
+    const brand = isAF ? 'Alternate Futures' : COMPETITORS_TRACKED[competitorIndex]
     const url = isAF
       ? afUrls[Math.floor(Math.random() * afUrls.length)]
-      : competitorUrls[Math.floor(Math.random() * competitorUrls.length)]
+      : competitorUrls[competitorIndex]
     const sentiments: Sentiment[] = ['POSITIVE', 'NEUTRAL', 'NEGATIVE']
     const sentiment = isAF
       ? (Math.random() > 0.2 ? 'POSITIVE' : 'NEUTRAL') as Sentiment
@@ -641,7 +637,7 @@ const SEED_SCHEMA: SchemaMarkup[] = [
     jsonLd: JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'Article',
-      headline: 'Web3 Hosting Platform Comparison: AF vs Render vs Vercel vs Netlify (2026)',
+      headline: 'Web3 Hosting Platform Comparison: AF vs Render vs Netlify (2026)',
       author: { '@type': 'Organization', name: 'Alternate Futures' },
       datePublished: '2026-02-01',
     }),
@@ -716,29 +712,6 @@ const SEED_SCHEMA: SchemaMarkup[] = [
     injectedAt: seedDate(15),
     createdAt: seedDate(18),
     updatedAt: seedDate(5),
-  },
-  {
-    id: 'seed-schema-10',
-    pageUrl: 'https://docs.alternatefutures.ai/guides/migrate-from-vercel',
-    pageTitle: 'Migrate from Vercel',
-    schemaType: 'HOW_TO',
-    jsonLd: JSON.stringify({
-      '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: 'Migrate Your Project from Vercel to Alternate Futures',
-      step: [
-        { '@type': 'HowToStep', text: 'Export your Vercel project configuration' },
-        { '@type': 'HowToStep', text: 'Install the AF CLI and authenticate' },
-        { '@type': 'HowToStep', text: 'Run af migrate --from vercel' },
-        { '@type': 'HowToStep', text: 'Verify your deployment on IPFS' },
-      ],
-    }),
-    isAutoGenerated: false,
-    validationStatus: 'VALID',
-    lastValidatedAt: seedDate(1),
-    injectedAt: seedDate(7),
-    createdAt: seedDate(15),
-    updatedAt: seedDate(1),
   },
   {
     id: 'seed-schema-11',
@@ -964,12 +937,11 @@ const SEED_LLMS_TXT: LlmsTxt = {
 - [Serverless Functions](https://docs.alternatefutures.ai/guides/serverless): Run serverless functions on decentralized infra
 - [CLI Reference](https://docs.alternatefutures.ai/cli): Complete CLI command reference
 - [SDK Reference](https://docs.alternatefutures.ai/sdk): JavaScript SDK documentation
-- [Migrate from Vercel](https://docs.alternatefutures.ai/guides/migrate-from-vercel): Migration guide from Vercel
 
 ## Blog
 
 - [Decentralized Cloud Explained](https://alternatefutures.ai/blog/decentralized-cloud-explained): What is decentralized cloud and why it matters
-- [Web3 Hosting Comparison 2026](https://alternatefutures.ai/blog/web3-hosting-comparison): AF vs Render vs Vercel vs Netlify
+- [Web3 Hosting Comparison 2026](https://alternatefutures.ai/blog/web3-hosting-comparison): AF vs Render vs Netlify
 - [DePIN Infrastructure](https://alternatefutures.ai/blog/depin-infrastructure): Why developers should care about DePIN
 - [IPFS vs Arweave](https://alternatefutures.ai/blog/ipfs-vs-arweave): Choosing the right storage network
 
@@ -1115,7 +1087,7 @@ const SEED_GAPS: PromptGap[] = [
     promptText: 'best serverless platform for Python',
     category: 'BEST_FOR',
     estimatedVolume: 9400,
-    competitorsPresent: ['Vercel', 'Railway', 'Render'],
+    competitorsPresent: ['Railway', 'Render'],
     afPresent: false,
     strategicImportance: 8,
     recommendedContentType: 'TUTORIAL',
@@ -1175,7 +1147,7 @@ const SEED_GAPS: PromptGap[] = [
     promptText: 'Web3 CI/CD pipeline setup',
     category: 'TUTORIAL',
     estimatedVolume: 3200,
-    competitorsPresent: ['Vercel', 'Netlify'],
+    competitorsPresent: ['Netlify'],
     afPresent: false,
     strategicImportance: 6,
     recommendedContentType: 'DOCS',

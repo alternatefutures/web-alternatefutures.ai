@@ -41,19 +41,6 @@ export interface FeedItem {
 
 const SEED_SOURCES: FeedSource[] = [
   {
-    id: 'feed-vercel-blog',
-    name: 'Vercel Blog',
-    url: 'https://vercel.com/atom',
-    type: 'atom',
-    category: 'competitor',
-    status: 'active',
-    lastFetched: '2026-02-15T08:00:00Z',
-    fetchInterval: 60,
-    itemCount: 142,
-    errorMessage: null,
-    createdAt: '2026-01-10T00:00:00Z',
-  },
-  {
     id: 'feed-netlify-blog',
     name: 'Netlify Blog',
     url: 'https://www.netlify.com/blog/rss.xml',
@@ -204,18 +191,6 @@ const SEED_SOURCES: FeedSource[] = [
 
 const SEED_ITEMS: FeedItem[] = [
   {
-    id: 'fi-001',
-    sourceId: 'feed-vercel-blog',
-    sourceName: 'Vercel Blog',
-    title: 'Introducing Vercel AI SDK 4.0',
-    content: 'The AI SDK 4.0 brings streaming support for Claude 4 models, improved tool calling, and a new React hooks library for building AI-powered interfaces.',
-    url: 'https://vercel.com/blog/ai-sdk-4',
-    author: 'Guillermo Rauch',
-    tags: ['ai', 'sdk', 'react'],
-    publishedAt: '2026-02-14T16:00:00Z',
-    ingestedAt: '2026-02-14T16:30:00Z',
-  },
-  {
     id: 'fi-002',
     sourceId: 'feed-cloudflare-blog',
     sourceName: 'Cloudflare Blog',
@@ -232,7 +207,7 @@ const SEED_ITEMS: FeedItem[] = [
     sourceId: 'feed-hn-front',
     sourceName: 'Hacker News',
     title: 'Show HN: I Built a Decentralized Hosting Platform',
-    content: 'After years of dealing with Vercel bill shock and vendor lock-in, I built an open-source platform for deploying to decentralized infrastructure.',
+    content: 'After years of dealing with unexpected hosting charges and vendor lock-in, I built an open-source platform for deploying to decentralized infrastructure.',
     url: 'https://news.ycombinator.com/item?id=39200001',
     author: 'depin_dev',
     tags: ['show-hn', 'decentralized', 'hosting'],

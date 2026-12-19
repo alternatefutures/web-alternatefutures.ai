@@ -183,7 +183,7 @@ const SEED_CONVERSATIONS: ChatConversation[] = [
         id: 'msg-seed-3c',
         role: 'agent',
         content:
-          'One notable change detected this week:\n\n**Render** dropped their Starter plan from $19/mo to $14/mo (effective Feb 12). This undercuts our Pro tier by $5/mo. Their Team plan pricing is unchanged.\n\nNo changes from Vercel, Netlify, Railway, or Fly.io this cycle.\n\nRecommendation: consider a competitive response — either a blog post highlighting our decentralized advantage at similar pricing, or a temporary promotion. Want me to draft a battle card?',
+          'One notable change detected this week:\n\n**Render** dropped their Starter plan from $19/mo to $14/mo (effective Feb 12). This undercuts our Pro tier by $5/mo. Their Team plan pricing is unchanged.\n\nNo changes from Netlify, Railway, or Fly.io this cycle.\n\nRecommendation: consider a competitive response — either a blog post highlighting our decentralized advantage at similar pricing, or a temporary promotion. Want me to draft a battle card?',
         agentId: 'market-intel',
         timestamp: '2026-02-14T14:01:08Z',
       },

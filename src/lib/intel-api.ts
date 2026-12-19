@@ -62,7 +62,7 @@ export interface FeatureComparison {
 }
 
 // ---------------------------------------------------------------------------
-// Seed data — Competitor Profiles (8 competitors)
+// Seed data — Competitor Profiles
 // ---------------------------------------------------------------------------
 
 const SEED_COMPETITORS: CompetitorProfile[] = [
@@ -85,26 +85,6 @@ const SEED_COMPETITORS: CompetitorProfile[] = [
     strengths: ['Simple UX', 'Good free tier', 'Fast deploys', 'Managed databases'],
     weaknesses: ['US-only regions', 'No IPFS support', 'Limited GPU compute', 'Cold starts on free tier'],
     marketShare: 3.2,
-    lastUpdated: '2026-02-10T00:00:00Z',
-  },
-  {
-    id: 'comp-vercel',
-    name: 'Vercel',
-    website: 'https://vercel.com',
-    logo: 'https://vercel.com/favicon.ico',
-    description: 'Frontend cloud platform specializing in Next.js deployments with edge functions and global CDN.',
-    category: 'direct',
-    pricing: {
-      tiers: [
-        { name: 'Hobby', price: '$0/mo', features: ['Personal projects', '100GB bandwidth', 'Serverless functions'] },
-        { name: 'Pro', price: '$20/mo', features: ['Team collaboration', '1TB bandwidth', 'Preview deployments'] },
-        { name: 'Enterprise', price: 'Custom', features: ['SLA', 'SSO/SAML', 'Advanced DDoS', 'Multi-region'] },
-      ],
-    },
-    features: ['Next.js first-class', 'Edge functions', 'Image optimization', 'Analytics', 'Git integration', 'Preview deploys'],
-    strengths: ['Best-in-class DX', 'Massive ecosystem', 'Edge network', 'Strong brand'],
-    weaknesses: ['Vendor lock-in (Next.js)', 'Expensive at scale', 'No backend hosting', 'Centralized infrastructure'],
-    marketShare: 12.5,
     lastUpdated: '2026-02-10T00:00:00Z',
   },
   {
@@ -232,25 +212,10 @@ const SEED_COMPETITORS: CompetitorProfile[] = [
 ]
 
 // ---------------------------------------------------------------------------
-// Seed data — Intel Entries (30+ entries)
+// Seed data — Intel Entries
 // ---------------------------------------------------------------------------
 
 const SEED_INTEL: IntelEntry[] = [
-  {
-    id: 'intel-001',
-    category: 'competitor',
-    source: 'TechCrunch',
-    sourceUrl: 'https://techcrunch.com/2026/01/vercel-series-e',
-    title: 'Vercel Raises $300M Series E at $6B Valuation',
-    summary: 'Vercel closed a $300M round led by GV, pushing its valuation to $6B. The company plans to expand its AI SDK and enterprise offerings.',
-    fullContent: 'Vercel announced a $300M Series E funding round, valuing the company at $6 billion. The round was led by GV (formerly Google Ventures) with participation from existing investors. CEO Guillermo Rauch stated the funds will accelerate their AI SDK development and enterprise go-to-market.',
-    tags: ['funding', 'vercel', 'enterprise'],
-    relevanceScore: 92,
-    sentiment: 'neutral',
-    relatedCompetitors: ['comp-vercel'],
-    publishedAt: '2026-01-15T10:00:00Z',
-    ingestedAt: '2026-01-15T12:00:00Z',
-  },
   {
     id: 'intel-002',
     category: 'market',
@@ -303,7 +268,7 @@ const SEED_INTEL: IntelEntry[] = [
     sourceUrl: 'https://theverge.com/2026/netlify-layoffs',
     title: 'Netlify Lays Off 15% of Workforce',
     summary: 'Netlify announced layoffs affecting approximately 15% of its workforce as the company refocuses on enterprise revenue.',
-    fullContent: 'Netlify has laid off approximately 15% of its workforce, affecting around 75 employees. CEO Matt Biilmann stated the company is refocusing on enterprise revenue streams and profitability. The Jamstack pioneer has faced increasing competition from Vercel, Cloudflare, and emerging platforms.',
+    fullContent: 'Netlify has laid off approximately 15% of its workforce, affecting around 75 employees. CEO Matt Biilmann stated the company is refocusing on enterprise revenue streams and profitability. The Jamstack pioneer has faced increasing competition from Cloudflare and emerging platforms.',
     tags: ['netlify', 'layoffs', 'enterprise'],
     relevanceScore: 90,
     sentiment: 'negative',
@@ -342,21 +307,6 @@ const SEED_INTEL: IntelEntry[] = [
     ingestedAt: '2026-02-03T16:00:00Z',
   },
   {
-    id: 'intel-008',
-    category: 'pricing',
-    source: 'Vercel Blog',
-    sourceUrl: 'https://vercel.com/blog/enterprise-pricing-update',
-    title: 'Vercel Enterprise Now Starts at $3,500/mo',
-    summary: 'Vercel raised its enterprise minimum from $2,500 to $3,500/mo, adding advanced security and compliance features.',
-    fullContent: 'Vercel updated its enterprise tier pricing, with the minimum commitment increasing from $2,500 to $3,500 per month. New features included in the enterprise tier are SOC 2 Type II compliance, advanced WAF, custom SLAs, and dedicated support engineers.',
-    tags: ['vercel', 'pricing', 'enterprise'],
-    relevanceScore: 72,
-    sentiment: 'neutral',
-    relatedCompetitors: ['comp-vercel'],
-    publishedAt: '2026-02-04T10:00:00Z',
-    ingestedAt: '2026-02-04T11:00:00Z',
-  },
-  {
     id: 'intel-009',
     category: 'technology',
     source: 'Akash Network Blog',
@@ -370,21 +320,6 @@ const SEED_INTEL: IntelEntry[] = [
     relatedCompetitors: [],
     publishedAt: '2026-02-05T12:00:00Z',
     ingestedAt: '2026-02-05T13:00:00Z',
-  },
-  {
-    id: 'intel-010',
-    category: 'sentiment',
-    source: 'Hacker News',
-    sourceUrl: 'https://news.ycombinator.com/item?id=39123456',
-    title: 'HN Discussion: "Why I Switched from Vercel to Self-Hosted"',
-    summary: 'A viral HN post about Vercel bill shock (from $20 to $4,200/mo) generated 500+ comments and widespread frustration.',
-    fullContent: 'A developer posted about receiving a $4,200 Vercel bill after a traffic spike, up from the usual $20/month. The post received 500+ comments with many users sharing similar experiences. Common themes: unpredictable pricing, bandwidth overage costs, and lack of spend caps.',
-    tags: ['vercel', 'pricing', 'sentiment', 'hn'],
-    relevanceScore: 87,
-    sentiment: 'negative',
-    relatedCompetitors: ['comp-vercel'],
-    publishedAt: '2026-02-06T20:00:00Z',
-    ingestedAt: '2026-02-06T21:00:00Z',
   },
   {
     id: 'intel-011',
@@ -505,21 +440,6 @@ const SEED_INTEL: IntelEntry[] = [
     relatedCompetitors: [],
     publishedAt: '2026-02-11T15:00:00Z',
     ingestedAt: '2026-02-11T16:00:00Z',
-  },
-  {
-    id: 'intel-019',
-    category: 'competitor',
-    source: 'SimilarWeb',
-    sourceUrl: 'https://similarweb.com/comparison/vercel-vs-netlify',
-    title: 'Vercel Traffic Surpasses Netlify by 2x in January 2026',
-    summary: 'SimilarWeb data shows Vercel.com had 18M visits in Jan 2026, while Netlify had 8.5M, widening the gap.',
-    fullContent: 'According to SimilarWeb data, Vercel.com received approximately 18 million visits in January 2026, compared to Netlify\'s 8.5 million. The gap has widened from 1.5x to 2x over the past year. Vercel\'s growth is attributed to the AI SDK ecosystem and Next.js adoption.',
-    tags: ['vercel', 'netlify', 'traffic', 'comparison'],
-    relevanceScore: 76,
-    sentiment: 'neutral',
-    relatedCompetitors: ['comp-vercel', 'comp-netlify'],
-    publishedAt: '2026-02-12T10:00:00Z',
-    ingestedAt: '2026-02-12T11:00:00Z',
   },
   {
     id: 'intel-020',
@@ -687,21 +607,6 @@ const SEED_INTEL: IntelEntry[] = [
     ingestedAt: '2026-02-12T17:00:00Z',
   },
   {
-    id: 'intel-031',
-    category: 'market',
-    source: 'Statista',
-    sourceUrl: 'https://statista.com/static-hosting-market-2026',
-    title: 'Static Hosting Market Share: Vercel 25%, Netlify 16%, Others 59%',
-    summary: 'Statista reports Vercel leads static hosting with 25% market share, followed by Netlify at 16%.',
-    fullContent: 'Statista\'s 2026 Static Hosting Market Report shows Vercel leading with 25% market share, up from 20% in 2025. Netlify holds 16% (down from 19%), Cloudflare Pages has 12% (up from 8%), and GitHub Pages maintains 10%. The remaining 37% is split among smaller providers including Render, Railway, and self-hosted solutions.',
-    tags: ['market-share', 'static-hosting', 'vercel', 'netlify'],
-    relevanceScore: 85,
-    sentiment: 'neutral',
-    relatedCompetitors: ['comp-vercel', 'comp-netlify', 'comp-cloudflare'],
-    publishedAt: '2026-02-11T10:00:00Z',
-    ingestedAt: '2026-02-11T11:00:00Z',
-  },
-  {
     id: 'intel-032',
     category: 'sentiment',
     source: 'Twitter/X',
@@ -723,28 +628,28 @@ const SEED_INTEL: IntelEntry[] = [
 // ---------------------------------------------------------------------------
 
 const SEED_FEATURES: FeatureComparison[] = [
-  { featureName: 'IPFS Hosting', af: true, competitors: { 'Render': false, 'Vercel': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
-  { featureName: 'Arweave Permanent Storage', af: true, competitors: { 'Render': false, 'Vercel': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
-  { featureName: 'Decentralized Compute', af: true, competitors: { 'Render': false, 'Vercel': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
-  { featureName: 'Serverless Functions', af: true, competitors: { 'Render': true, 'Vercel': true, 'Netlify': true, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': 'Workers', 'DigitalOcean': false, 'Heroku': false } },
-  { featureName: 'Custom Domains', af: true, competitors: { 'Render': true, 'Vercel': true, 'Netlify': true, 'Railway': true, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': true, 'Heroku': true } },
-  { featureName: 'Free SSL', af: true, competitors: { 'Render': true, 'Vercel': true, 'Netlify': true, 'Railway': true, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': true, 'Heroku': true } },
-  { featureName: 'Global CDN', af: true, competitors: { 'Render': true, 'Vercel': true, 'Netlify': true, 'Railway': false, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': true, 'Heroku': false } },
-  { featureName: 'Git-Based Deploys', af: true, competitors: { 'Render': true, 'Vercel': true, 'Netlify': true, 'Railway': true, 'Fly.io': false, 'Cloudflare Pages': true, 'DigitalOcean': true, 'Heroku': true } },
-  { featureName: 'Docker Support', af: true, competitors: { 'Render': true, 'Vercel': false, 'Netlify': false, 'Railway': true, 'Fly.io': true, 'Cloudflare Pages': false, 'DigitalOcean': true, 'Heroku': 'Container Registry' } },
-  { featureName: 'GPU Compute', af: 'Via Akash', competitors: { 'Render': true, 'Vercel': false, 'Netlify': false, 'Railway': false, 'Fly.io': true, 'Cloudflare Pages': 'Workers AI', 'DigitalOcean': true, 'Heroku': false } },
-  { featureName: 'AI Agent Hosting', af: true, competitors: { 'Render': 'Templates', 'Vercel': 'AI SDK', 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': 'Workers AI', 'DigitalOcean': false, 'Heroku': false } },
-  { featureName: 'Managed Database', af: false, competitors: { 'Render': 'PostgreSQL', 'Vercel': 'Postgres/KV', 'Netlify': false, 'Railway': 'PostgreSQL/MySQL/Redis', 'Fly.io': 'Postgres', 'Cloudflare Pages': 'D1/KV', 'DigitalOcean': 'PostgreSQL/MySQL/Redis', 'Heroku': 'Postgres/Redis' } },
-  { featureName: 'ENS Domain Support', af: true, competitors: { 'Render': false, 'Vercel': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
-  { featureName: 'Preview Deployments', af: true, competitors: { 'Render': true, 'Vercel': true, 'Netlify': true, 'Railway': true, 'Fly.io': false, 'Cloudflare Pages': true, 'DigitalOcean': false, 'Heroku': 'Review Apps' } },
-  { featureName: 'Edge Functions', af: false, competitors: { 'Render': false, 'Vercel': true, 'Netlify': true, 'Railway': false, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': false, 'Heroku': false } },
-  { featureName: 'Multi-Region', af: 'Akash providers', competitors: { 'Render': false, 'Vercel': true, 'Netlify': true, 'Railway': false, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': 'Limited', 'Heroku': 'US/EU only' } },
-  { featureName: 'Cost Transparency', af: 'On-chain pricing', competitors: { 'Render': 'Good', 'Vercel': 'Opaque at scale', 'Netlify': 'Overage risk', 'Railway': 'Usage-based', 'Fly.io': 'Complex', 'Cloudflare Pages': 'Good', 'DigitalOcean': 'Simple', 'Heroku': 'Expensive' } },
-  { featureName: 'Censorship Resistance', af: true, competitors: { 'Render': false, 'Vercel': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
-  { featureName: 'Web3 Wallet Auth', af: true, competitors: { 'Render': false, 'Vercel': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
-  { featureName: 'CLI Tool', af: 'af', competitors: { 'Render': false, 'Vercel': 'vercel', 'Netlify': 'netlify', 'Railway': 'railway', 'Fly.io': 'flyctl', 'Cloudflare Pages': 'wrangler', 'DigitalOcean': 'doctl', 'Heroku': 'heroku' } },
-  { featureName: 'Free Tier', af: true, competitors: { 'Render': true, 'Vercel': true, 'Netlify': true, 'Railway': '$5 credit', 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': 'Static only', 'Heroku': false } },
-  { featureName: 'Monorepo Support', af: true, competitors: { 'Render': true, 'Vercel': true, 'Netlify': true, 'Railway': true, 'Fly.io': false, 'Cloudflare Pages': true, 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'IPFS Hosting', af: true, competitors: { 'Render': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'Arweave Permanent Storage', af: true, competitors: { 'Render': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'Decentralized Compute', af: true, competitors: { 'Render': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'Serverless Functions', af: true, competitors: { 'Render': true, 'Netlify': true, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': 'Workers', 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'Custom Domains', af: true, competitors: { 'Render': true, 'Netlify': true, 'Railway': true, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': true, 'Heroku': true } },
+  { featureName: 'Free SSL', af: true, competitors: { 'Render': true, 'Netlify': true, 'Railway': true, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': true, 'Heroku': true } },
+  { featureName: 'Global CDN', af: true, competitors: { 'Render': true, 'Netlify': true, 'Railway': false, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': true, 'Heroku': false } },
+  { featureName: 'Git-Based Deploys', af: true, competitors: { 'Render': true, 'Netlify': true, 'Railway': true, 'Fly.io': false, 'Cloudflare Pages': true, 'DigitalOcean': true, 'Heroku': true } },
+  { featureName: 'Docker Support', af: true, competitors: { 'Render': true, 'Netlify': false, 'Railway': true, 'Fly.io': true, 'Cloudflare Pages': false, 'DigitalOcean': true, 'Heroku': 'Container Registry' } },
+  { featureName: 'GPU Compute', af: 'Via Akash', competitors: { 'Render': true, 'Netlify': false, 'Railway': false, 'Fly.io': true, 'Cloudflare Pages': 'Workers AI', 'DigitalOcean': true, 'Heroku': false } },
+  { featureName: 'AI Agent Hosting', af: true, competitors: { 'Render': 'Templates', 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': 'Workers AI', 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'Managed Database', af: false, competitors: { 'Render': 'PostgreSQL', 'Netlify': false, 'Railway': 'PostgreSQL/MySQL/Redis', 'Fly.io': 'Postgres', 'Cloudflare Pages': 'D1/KV', 'DigitalOcean': 'PostgreSQL/MySQL/Redis', 'Heroku': 'Postgres/Redis' } },
+  { featureName: 'ENS Domain Support', af: true, competitors: { 'Render': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'Preview Deployments', af: true, competitors: { 'Render': true, 'Netlify': true, 'Railway': true, 'Fly.io': false, 'Cloudflare Pages': true, 'DigitalOcean': false, 'Heroku': 'Review Apps' } },
+  { featureName: 'Edge Functions', af: false, competitors: { 'Render': false, 'Netlify': true, 'Railway': false, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'Multi-Region', af: 'Akash providers', competitors: { 'Render': false, 'Netlify': true, 'Railway': false, 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': 'Limited', 'Heroku': 'US/EU only' } },
+  { featureName: 'Cost Transparency', af: 'On-chain pricing', competitors: { 'Render': 'Good', 'Netlify': 'Overage risk', 'Railway': 'Usage-based', 'Fly.io': 'Complex', 'Cloudflare Pages': 'Good', 'DigitalOcean': 'Simple', 'Heroku': 'Expensive' } },
+  { featureName: 'Censorship Resistance', af: true, competitors: { 'Render': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'Web3 Wallet Auth', af: true, competitors: { 'Render': false, 'Netlify': false, 'Railway': false, 'Fly.io': false, 'Cloudflare Pages': false, 'DigitalOcean': false, 'Heroku': false } },
+  { featureName: 'CLI Tool', af: 'af', competitors: { 'Render': false, 'Netlify': 'netlify', 'Railway': 'railway', 'Fly.io': 'flyctl', 'Cloudflare Pages': 'wrangler', 'DigitalOcean': 'doctl', 'Heroku': 'heroku' } },
+  { featureName: 'Free Tier', af: true, competitors: { 'Render': true, 'Netlify': true, 'Railway': '$5 credit', 'Fly.io': true, 'Cloudflare Pages': true, 'DigitalOcean': 'Static only', 'Heroku': false } },
+  { featureName: 'Monorepo Support', af: true, competitors: { 'Render': true, 'Netlify': true, 'Railway': true, 'Fly.io': false, 'Cloudflare Pages': true, 'DigitalOcean': false, 'Heroku': false } },
 ]
 
 // ---------------------------------------------------------------------------
