@@ -36,7 +36,7 @@ export async function smoke(host, tree, read = fetch) {
     check(response.status === 200, host + path + ' HTTP ' + response.status)
     const body = await response.text()
     const noIndex = /\bnoindex\b/i.test(response.headers?.get('x-robots-tag') ?? '')
-    if (host.startsWith('af-web-review-')) check(noIndex, 'Preview requires noindex')
+    if (host.startsWith('site-review-')) check(noIndex, 'Preview requires noindex')
     else check(!noIndex, 'Production must remain indexable')
     const valid = path === '/af-release.txt' ? body.trim() === tree
       : path === '/blog/rss.xml' ? /<rss\b/.test(body) && body.includes('<item>')
@@ -58,7 +58,7 @@ export async function release({env=process.env, api=graphql, probe=smoke, wait=d
   if (promote) check(receipt?.tree === TREE && receipt.imageDigest === IMAGE_DIGEST &&
     receipt.serviceId && receipt.deploymentId, 'Missing or mismatched preview receipt')
   let image = imageRepo + '@' + IMAGE_DIGEST
-  const name = 'af-web-review-' + TREE.slice(0,16)
+  const name = 'site-review-' + TREE.slice(0,16)
   const registry = async () => (await api('query Registry($projectId:ID!){serviceRegistry(projectId:$projectId){' + serviceFields + '}}', {projectId})).serviceRegistry
   const services = await registry()
   const live = services.find(s => s.id === productionId)
@@ -75,7 +75,7 @@ export async function release({env=process.env, api=graphql, probe=smoke, wait=d
   }
   function checkPreview(service) {
     check(service && service.name === name && service.id !== productionId &&
-      !service.envVars.length && service.containerPort === 3000 && /^af-web-review-[a-z0-9-]+$/.test(service.slug),
+      !service.envVars.length && service.containerPort === 3000 && /^site-review-[a-z0-9-]+$/.test(service.slug),
       'Missing or mismatched preview')
     const app = service.slug + '-app.alternatefutures.ai'
     const agent = service.slug + '-agent.alternatefutures.ai'
