@@ -1,5 +1,5 @@
 import { cache } from 'react'
-import sources from '@/content/published-posts.json'
+import sources from '../content/published-posts.json'
 import { fetchPublishedPosts as fromCMS, type BlogPost, type BlogTag } from './blog-api'
 
 export type { BlogPost, BlogTag }
@@ -17,14 +17,22 @@ const archive: BlogPost[] = sources.map(({ content, tags, ...post }) => ({
   }),
 }))
 
-// The legacy default API does not implement the blog query. When a publishing
-// API is configured, prefer its current version for matching article slugs.
+// The bundled launch collection is only used without a publishing API.
+// A configured CMS owns the entire collection, including removals. Never
+// reconstruct a withdrawn article from the bundle on a partial or failed read.
 export const publicPosts = cache(async (): Promise<BlogPost[]> => {
-  const index = new Map(archive.map(post => [post.slug, post]))
-  if (process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_USE_SEED_DATA === 'true') {
+  const configured = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_USE_SEED_DATA === 'true'
+  const index = new Map<string, BlogPost>()
+  if (!configured) {
+    for (const post of archive) index.set(post.slug, post)
+  } else {
     const limit = 50
     for (let offset = 0; ; offset += limit) {
       const batch = await fromCMS(limit, offset)
+      if (batch === null) {
+        console.warn('Publishing API unavailable. Withholding the blog listing.')
+        return []
+      }
       let added = 0
       for (const post of batch) {
         if (post.status !== 'PUBLISHED' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(post.slug)) continue

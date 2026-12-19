@@ -484,16 +484,16 @@ async function graphqlFetch<T>(query: string, variables?: Record<string, unknown
 export async function fetchPublishedPosts(
   limit = 50,
   offset = 0,
-): Promise<BlogPost[]> {
+): Promise<BlogPost[] | null> {
   try {
     const data = await graphqlFetch<{ blogPosts: BlogPost[] }>(
       BLOG_POSTS_QUERY,
       { limit, offset },
     )
-    return data.blogPosts
+    return Array.isArray(data.blogPosts) ? data.blogPosts : null
   } catch {
-    if (useSeedData()) return SEED_POSTS.slice(offset, offset + limit)
-    return []
+    if (process.env.NEXT_PUBLIC_USE_SEED_DATA === 'true') return SEED_POSTS.slice(offset, offset + limit)
+    return null
   }
 }
 
