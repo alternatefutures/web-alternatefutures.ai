@@ -1,5 +1,6 @@
 import AnalyticsPrivacyControls from '@/components/AnalyticsPrivacyControls'
 import PolicyPage, { contact, policyMetadata, websiteOperator } from '@/components/PolicyPage'
+import { publicationName } from '../blog/publication'
 
 const title = 'Privacy & Cookie Notice'
 export const metadata = policyMetadata('/privacy', title,
@@ -51,7 +52,7 @@ export default function PrivacyPage() {
           <p>We use this information to acknowledge and answer your request. We rely on our legitimate
             interest in handling inquiries or, if you ask us to take steps toward a contract with you,
             on those steps or performance of the contract.</p>
-          <h3>Searching the blog</h3>
+          <h3>Searching {publicationName}</h3>
           <p>The website receives search words and filters in the requested address. We use them
             to find and display articles based on our legitimate interest in providing a searchable
             archive. Searches can appear in your browser history and request logs. Avoid putting
@@ -69,7 +70,7 @@ export default function PrivacyPage() {
           <p>We use consent for marketing emails. The optional checkbox is separate from your
             request and from website analytics. Leaving it blank does not change an earlier
             subscription. We record the choice, its source and time, and the wording of any opt-in.</p>
-          <p>If you ask for blog updates we use your email address to send a confirmation request.
+          <p>If you sign up for <a href="/blog#subscribe">{publicationName}</a>, we use your email address to send a confirmation request.
             Reply “Subscribe” to confirm with our team. We use that reply as a record of consent.
             You can also read the <a href="/blog/rss.xml">RSS feed</a> without subscribing by email.</p>
           <p><strong>You can object to direct marketing at any time.</strong> Use the unsubscribe
