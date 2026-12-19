@@ -15,11 +15,17 @@ jobs:
       github.repository == 'alternatefutures/web-alternatefutures.ai' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'pull_request' && !github.event.pull_request.draft &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association)))
+        github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Confirm the requesting account can write to the website repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_ACTOR/permission" --jq .permission)
+          [[ "$permission" == admin || "$permission" == maintain || "$permission" == write ]]
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}

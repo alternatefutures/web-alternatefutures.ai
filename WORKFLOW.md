@@ -22,7 +22,7 @@ The [Dockerfile](Dockerfile) builds the standalone Next.js application with Node
 
 ## Review a pull request
 
-1. Open a non-draft PR against `main` from a branch in `alternatefutures/web-alternatefutures.ai`. **Check Alternate Clouds preview** runs on opening, reopening, new commits and marking a draft ready. The check accepts PRs from owners, members and collaborators in the same repository.
+1. Open a non-draft PR against `main` from a branch in `alternatefutures/web-alternatefutures.ai`. **Check Alternate Clouds preview** runs on opening, reopening, new commits and marking a draft ready. The check verifies that the triggering account has write, maintain or admin access to the repository.
 2. After a successful check, [Release website on Alternate Clouds](.github/workflows/deploy-production.yml) runs in preview mode. The workflow on `main` checks that the triggering user has write, maintain or admin access and that the checked commit is still the open PR's head. It builds the image in a separate job from the one that uses the cloud token.
 3. In GitHub Actions, open the **Release website on Alternate Clouds** run for that preview. Follow the verified website link in the summary. Check the changed pages, keyboard navigation, mobile layout and browser console. A passing test run alone does not confirm that a preview is live.
 4. Merge once review is complete and the preview is still active. Keep the branch up to date with `main`. If the base changes or a conflict resolution modifies files, update the branch and review the resulting preview again.
