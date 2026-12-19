@@ -51,6 +51,8 @@ describe('blog search', () => {
     )
     expect(container.querySelector('h2 mark')).toHaveTextContent('Local C++')
     expect(container.querySelector('.af-search-dek mark')).toHaveTextContent('Local')
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Dispatches from the future$/)
+    expect(screen.getByRole('searchbox', { name: 'Search Dispatches from the future' })).toHaveValue('local C++')
     expect(screen.getByRole('search')).toHaveAttribute('method', 'get')
     await user.click(screen.getByRole('button', { name: '+ Show 6 more tags' }))
     await user.type(screen.getByRole('searchbox', { name: 'Find a tag' }), 'topic 9')

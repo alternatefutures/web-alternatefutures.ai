@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { publicPosts, publicTags, type BlogPost, type BlogTag } from '@/lib/public-blog'
-import { captionFor, coverFor, dateFor, Kicker, PostMeta, StoryCard } from './Editorial'
+import { captionFor, coverFor, dateFor, Kicker, PostMeta, PublicationTitle, StoryCard } from './Editorial'
+import { publicationDescription as description, publicationName, searchLabel } from './publication'
 import MoreTags from './MoreTags'
 import Newsletter from './Newsletter'
 import SearchResults from './SearchResults'
@@ -8,7 +9,6 @@ import { QUERY_LIMIT } from './search'
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
 const pageSize = 11
-const description = 'News, updates and how-tos from Alternate Futures'
 const readableDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: 'America/Los_Angeles' })
 const labels: Record<string, string> = { update: 'Updates', 'press-release': 'Press Releases', product: 'Products', tutorial: 'Tutorials' }
 
@@ -28,13 +28,13 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await readParams(props)
   const filtered = Boolean(params.tag || params.author || params.q !== undefined)
   const page = Math.max(1, parseInt(params.page || '', 10) || 1)
-  const title = filtered ? 'Browse the AF Blog' : page > 1 ? 'AF Blog — Page ' + page : 'AF Blog'
+  const title = filtered ? 'Browse ' + publicationName : page > 1 ? publicationName + ' — Page ' + page : publicationName
   const canonical = filtered ? '/blog' : href(page)
   return {
     title, description,
     alternates: { canonical, types: { 'application/rss+xml': '/blog/rss.xml' } },
     robots: filtered ? { index: false, follow: true } : undefined,
-    openGraph: { title, description, url: canonical, type: 'website' },
+    openGraph: { title, description, siteName: publicationName, url: canonical, type: 'website' },
     twitter: { title, description, card: 'summary_large_image' },
   }
 }
@@ -43,14 +43,14 @@ function Masthead({ tags, active }: { tags: BlogTag[], active?: string }) {
   return (
     <header className="af-masthead">
       <div className="af-masthead-row">
-        <div><h1>AF Blog</h1><p>{description}</p></div>
+        <div><PublicationTitle /><p>{description}</p></div>
         <div className="af-issue-date">
           <span>{readableDate.format(new Date())}</span>
           <a href="#subscribe">Subscribe →</a>
         </div>
       </div>
       <div className="af-masthead-tools">
-        <nav aria-label="Blog topics">
+        <nav aria-label="Post topics">
           <a href="/blog" aria-current={!active ? 'page' : undefined}>All</a>
           {tags.slice(0, 6).map(tag => (
             <a key={tag.slug} href={href(1, tag.slug)} aria-current={active === tag.slug ? 'page' : undefined}>
@@ -60,8 +60,8 @@ function Masthead({ tags, active }: { tags: BlogTag[], active?: string }) {
           {tags.length > 6 && <MoreTags tags={tags.slice(6)} active={active} />}
         </nav>
         <form action="/blog" method="get" role="search">
-          <button aria-label="Search the blog" type="submit"><img src="/blog/editorial/search.svg" width={16} height={16} alt="" /></button>
-          <input type="search" name="q" placeholder="Search the blog" aria-label="Search the blog" maxLength={QUERY_LIMIT} />
+          <button aria-label={searchLabel} type="submit"><img src="/blog/editorial/search.svg" width={16} height={16} alt="" /></button>
+          <input type="search" name="q" placeholder="Search posts" aria-label={searchLabel} maxLength={QUERY_LIMIT} />
           {active && <input type="hidden" name="tag" value={active} />}
         </form>
       </div>
@@ -104,7 +104,7 @@ function Pages({ page, pages, tag }: { page: number, pages: number, tag?: string
   const first = Math.max(1, Math.min(page - 1, pages - 2))
   const choices = Array.from(new Set([1, first, first + 1, first + 2, pages])).filter(n => n <= pages)
   return (
-    <nav aria-label="Blog pages" className="af-paging">
+    <nav aria-label="Post pages" className="af-paging">
       <span>{page > 1 && <a rel="prev" href={href(page - 1, tag)}>← Newer</a>}</span>
       <div>{choices.map((n, i) => (
         <span key={n}>
@@ -131,7 +131,7 @@ export default async function BlogPage(props: Props) {
   const archive = rest.slice(6)
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.alternatefutures.ai'
   const schema = {
-    '@context': 'https://schema.org', '@type': 'Blog', name: 'AF Blog', url: site + '/blog',
+    '@context': 'https://schema.org', '@type': 'Blog', name: publicationName, description, url: site + '/blog',
     blogPost: filtered.slice((page - 1) * pageSize, page * pageSize).map(post => ({
       '@type': 'BlogPosting', headline: post.title, url: site + '/blog/' + post.slug, datePublished: post.publishedAt,
     })),

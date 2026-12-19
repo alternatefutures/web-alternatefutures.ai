@@ -49,8 +49,14 @@
   flex-wrap: wrap;
 }
 .af-masthead-row { padding-bottom: 20px; border-bottom: 2px solid var(--deep); }
-.af-masthead-row h1 { font: 400 clamp(52px, 7vw, 72px)/1 var(--serif); letter-spacing: -.02em; }
-.af-masthead-row p { font: italic 400 20px/1.2 var(--serif); margin-top: 6px; }
+.af-publication-title {
+  font: 400 clamp(48px, 7vw, 76px)/1 var(--serif);
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+.af-publication-title > * { display: inline-block; max-width: 100%; }
+.af-publication-title em { font-style: italic; }
+.af-masthead-row p { font: italic 400 20px/1.2 var(--serif); margin-top: 8px; text-wrap: balance; }
 .af-issue-date { font-size: 14px; text-align: right; display: grid; gap: 6px; }
 .af-issue-date a { font-weight: 500; color: var(--deep); min-height: 24px; }
 .af-masthead-tools {
@@ -156,6 +162,7 @@
 @media (max-width: 640px) {
   .af-blog-inner { width: calc(100% - 40px); }
   .af-masthead { padding-top: 28px; }
+  .af-publication-title { font-size: clamp(36px, 13.5vw, 56px); }
   .af-issue-date { display: flex; justify-content: space-between; gap: 12px; width: 100%; text-align: left; flex-wrap: wrap; }
   .af-masthead-tools form { width: 100%; }
   .af-masthead-tools input { font-size: 16px; }

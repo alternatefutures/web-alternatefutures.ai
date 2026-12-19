@@ -17,6 +17,7 @@
   color: white;
   font: 400 44px/1.02 var(--serif);
   letter-spacing: normal;
+  text-wrap: balance;
 }
 
 .af-newsletter-copy p,

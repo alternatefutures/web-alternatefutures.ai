@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { newsletterDescription, newsletterVersion } from '../api/newsletter/consent'
 import { isValidEmail, limits } from '../api/request-access/form'
+import { publicationName } from './publication'
 import './newsletter.css'
 
 type Status = 'idle' | 'invalid' | 'sending' | 'requested' | 'unavailable'
@@ -46,13 +47,13 @@ export default function Newsletter() {
     <section className="af-newsletter" id="subscribe" aria-labelledby="newsletter-title" tabIndex={-1}>
       <div className="af-blog-inner af-newsletter-inner">
         <div className="af-newsletter-copy">
-          <h2 id="newsletter-title">Get new posts in your inbox.</h2>
+          <h2 id="newsletter-title">Subscribe to <em>{publicationName}</em></h2>
           <p id="newsletter-description">{newsletterDescription}</p>
         </div>
         <div className="af-newsletter-panel">
           {status === 'requested' ? (
             <p ref={confirmation} role="status" tabIndex={-1}>
-              Check your inbox. Reply “Subscribe” to confirm your request with our team.
+              Check your inbox. Reply “Subscribe” to confirm your subscription to {publicationName}.
             </p>
           ) : (
             <form onSubmit={subscribe} method="post" action="/api/newsletter" noValidate>

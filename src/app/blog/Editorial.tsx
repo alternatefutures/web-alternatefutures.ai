@@ -1,5 +1,14 @@
 import type { BlogPost } from '@/lib/blog-api'
 import { articleImage } from './article'
+import { publicationLines } from './publication'
+
+export function PublicationTitle() {
+  return (
+    <h1 className="af-publication-title">
+      <span>{publicationLines[0]}</span>{' '}<em>{publicationLines[1]}</em>
+    </h1>
+  )
+}
 
 const illustrations = {
   pods: 'Compute containers in a meadow at sunset.',

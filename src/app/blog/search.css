@@ -32,10 +32,6 @@
   padding: 24px 0 14px;
   border-bottom: 2px solid var(--deep);
 }
-.af-search-masthead h1 {
-  font: 400 clamp(44px, 8vw, 72px)/1 var(--serif);
-  letter-spacing: -.01em;
-}
 .af-search-masthead a,
 .af-search-field a,
 .af-search-sort {

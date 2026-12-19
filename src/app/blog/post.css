@@ -26,6 +26,7 @@
 }
 
 .af-post-crumbs > div { gap: 8px; }
+.af-crumb-topic { display: inline-flex; gap: 8px; }
 .af-post-crumbs > a { color: var(--deep); }
 
 .af-post :is(.af-post-crumbs, .af-post-byline, .af-post-rail ol, .af-post-author) :is(a, button):hover {

@@ -1,5 +1,6 @@
 import type { BlogPost, BlogTag } from '@/lib/blog-api'
-import { Kicker, PostMeta, coverFor } from './Editorial'
+import { Kicker, PostMeta, PublicationTitle, coverFor } from './Editorial'
+import { searchLabel } from './publication'
 import { highlightPattern, QUERY_LIMIT, searchPosts, type SearchParams } from './search'
 import SearchTags, { SearchFilters } from './SearchTags'
 import './search.css'
@@ -75,15 +76,15 @@ export default function SearchResults({ posts, tags, params }: Props) {
   return (
     <div className="af-blog-inner af-search">
       <header className="af-search-masthead">
-        <h1>AF Blog</h1>
-        <a href="/blog">← Back to the blog</a>
+        <PublicationTitle />
+        <a href="/blog">← All posts</a>
       </header>
       <form className="af-search-field" role="search" method="get" action="/blog">
-        <button type="submit" aria-label="Search the blog">
+        <button type="submit" aria-label={searchLabel}>
           <img src="/blog/editorial/search-large.svg" width={26} height={26} alt="" />
         </button>
         <input
-          type="search" aria-label="Search the blog" name="q" placeholder="Search the blog"
+          type="search" aria-label={searchLabel} name="q" placeholder="Search posts"
           defaultValue={q} maxLength={QUERY_LIMIT}
         />
         {Object.entries(filters).map(([key, value]) => value && (
