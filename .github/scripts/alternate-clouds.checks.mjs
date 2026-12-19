@@ -10,7 +10,7 @@ const policy = { maxBudgetUsd: 1, runtimeMinutes: 120, expiresAt: new Date(Date.
 
 function fixture(mode = 'preview', ready = false) {
   const live = { id:webId, slug:'alternate-futures-website', hostnames:['www.alternatefutures.ai','alternatefutures.ai'], containerPort:3000, dockerImage:'previous', activeAkashDeployment:{id:'prior', status:'ACTIVE', image:'previous'} }
-  const preview = { id:'preview', name:'af-web-review-' + TREE.slice(0,16), slug:'af-web-review-123', hostnames:['af-web-review-123-app.alternatefutures.ai'], containerPort:3000, envVars:[], dockerImage:image }
+  const preview = { id:'preview', name:'site-review-' + TREE.slice(0,16), slug:'site-review-123', hostnames:['site-review-123-app.alternatefutures.ai'], containerPort:3000, envVars:[], dockerImage:image }
   const services = ready ? [live,preview] : [live]
   const history = { [webId]:[], preview: ready ? [{id:'up',status:'ACTIVE',serviceId:'preview',policy,image}] : [] }
   if (ready) preview.activeAkashDeployment = history.preview[0]
@@ -54,12 +54,12 @@ function fixture(mode = 'preview', ready = false) {
 test('preview creates only a capped preview and checks its URL', async () => {
   const f = fixture()
   await release(f)
-  assert.deepEqual(f.calls, ['create','deploy-preview','af-web-review-123-app.alternatefutures.ai'])
+  assert.deepEqual(f.calls, ['create','deploy-preview','site-review-123-app.alternatefutures.ai'])
 })
 test('an identical retry reuses the verified preview', async () => {
   const f = fixture('preview', true)
   await release(f)
-  assert.deepEqual(f.calls, ['af-web-review-123-app.alternatefutures.ai'])
+  assert.deepEqual(f.calls, ['site-review-123-app.alternatefutures.ai'])
 })
 test('billing disabled prevents service creation', async () => {
   const f = fixture()
@@ -70,7 +70,7 @@ test('billing disabled prevents service creation', async () => {
 test('a release probes the exact preview before touching production and checks both domains', async () => {
   const f = fixture('promote',true)
   await release(f)
-  assert.deepEqual(f.calls, ['af-web-review-123-app.alternatefutures.ai','pin-web','deploy-web','www.alternatefutures.ai','alternatefutures.ai'])
+  assert.deepEqual(f.calls, ['site-review-123-app.alternatefutures.ai','pin-web','deploy-web','www.alternatefutures.ai','alternatefutures.ai'])
 })
 test('a stale or absent preview never deploys production', async () => {
   for (const status of ['CLOSED','DEPLOYING','FAILED']) {
@@ -190,7 +190,7 @@ test('preview and production robots headers cannot be swapped', async () => {
     url.includes('af-release.txt') ? TREE : url.includes('rss.xml') ?
       '<rss><channel><item></item></channel></rss>' : '<h1>Alternate Futures</h1>',
     {headers:{'x-robots-tag':robots}})
-  const preview = 'af-web-review-123-app.alternatefutures.ai'
+  const preview = 'site-review-123-app.alternatefutures.ai'
   await smoke(preview,TREE,read('noindex, nofollow'))
   await smoke('www.alternatefutures.ai',TREE,read(''))
   await assert.rejects(smoke(preview,TREE,read('')), /requires noindex/)
@@ -207,7 +207,7 @@ test('a rebuild of identical files reuses the verified image digest', async () =
 })
 test('allow the platform agent alias on an isolated preview, reject custom aliases', async () => {
   const f = fixture('preview',true)
-  f.services[1].hostnames.push('af-web-review-123-agent.alternatefutures.ai')
+  f.services[1].hostnames.push('site-review-123-agent.alternatefutures.ai')
   await release(f)
   f.services[1].hostnames.push('blog.alternatefutures.ai')
   await assert.rejects(release(f),/Unsafe preview hostname/)
