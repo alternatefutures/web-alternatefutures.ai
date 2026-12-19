@@ -54,7 +54,7 @@ They should NOT feel:
 
 ### 1.3 Why This Differentiates AF
 
-The cloud infrastructure market is a sea of indistinguishable dashboards. Vercel, Netlify, Render, Railway, Fly.io -- all competent, all interchangeable in visual memory. They compete on features because their surfaces are identical.
+Cloud dashboards often use the same grids, charts, and navigation patterns. That familiarity helps people find their way, but it can make one provider hard to distinguish from another.
 
 Our aesthetic is a moat. Not because it is prettier -- because it is *memorable*. Users will say "the one that looks different." In a category where trust is everything (you are hosting someone's production infrastructure), looking like *yourself* instead of looking like everyone else signals confidence. It says: we know who we are. And what we are is something you have never seen before in a cloud provider's interface.
 

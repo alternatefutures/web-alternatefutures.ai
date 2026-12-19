@@ -21,8 +21,8 @@ These libraries are included in the production build and served to users.
 - **License**: MIT
 - **Purpose**: React framework for production-ready applications
 - **Why needed**: Core framework for static site generation
-- **Repository**: https://github.com/vercel/next.js
-- **Security**: Actively maintained by Vercel, regular security updates
+- [Next.js documentation](https://nextjs.org/docs)
+- [Next.js security and release updates](https://nextjs.org/blog)
 
 #### react (v19.1.1)
 - **License**: MIT
@@ -82,7 +82,7 @@ These libraries are only used during development and building. They are not incl
 - **License**: MIT
 - **Purpose**: ESLint configuration for Next.js projects
 - **Why needed**: Next.js-specific linting rules
-- **Repository**: https://github.com/vercel/next.js/tree/canary/packages/eslint-config-next
+- [Next.js ESLint configuration](https://nextjs.org/docs/app/api-reference/config/eslint)
 
 #### @eslint/eslintrc (v3.3.1)
 - **License**: MIT

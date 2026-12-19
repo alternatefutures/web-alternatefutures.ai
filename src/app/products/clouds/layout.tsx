@@ -2,7 +2,7 @@ import { Metadata } from 'next'
 
 const CLOUDS_TITLE = 'Alternate Clouds | 30–80% Cheaper Than Big Tech. One Command to Deploy.'
 const CLOUDS_DESCRIPTION =
-  'Alternate Clouds: real savings on compute, one-command deploys, no vendor lock-in, straightforward UX. 30–80% cheaper than big tech like AWS or Vercel. Flat pricing, no surprises. Made by builders, for builders.'
+  'Choose your compute resources, set a spending limit, and deploy with one command on Alternate Clouds.'
 
 export const metadata: Metadata = {
   title: 'Alternate Clouds',

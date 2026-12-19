@@ -625,7 +625,7 @@ const SEED_BOOKINGS: ServiceBooking[] = [
     cancellationReason: null,
     cancelledAt: null,
     rescheduledFrom: null,
-    notes: 'Migrating Next.js app from Vercel to AF + Akash.',
+    notes: 'Migrating a Next.js app to AF + Akash.',
     feedbackScore: null,
     feedbackComment: null,
     bookedAt: '2026-02-13T11:00:00Z',

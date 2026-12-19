@@ -14,6 +14,10 @@ ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 ARG NEXT_PUBLIC_STAGING
 ENV NEXT_PUBLIC_STAGING=$NEXT_PUBLIC_STAGING
+ARG AF_RELEASE_TREE
+RUN if [ -n "$AF_RELEASE_TREE" ]; then \
+      echo "$AF_RELEASE_TREE" | grep -Eq '^[a-f0-9]{40}$' && printf '%s\n' "$AF_RELEASE_TREE" > public/af-release.txt; \
+    fi
 RUN pnpm build
 
 FROM base AS runner

@@ -365,8 +365,8 @@ const SEED_WORKSHOPS: Workshop[] = [
     title: 'Platform Migration Workshop',
     slug: 'platform-migration-workshop',
     description:
-      'Step-by-step guide to migrating existing projects from centralized platforms (Vercel, Netlify, AWS) to AlternateFutures. Covers DNS configuration, CI/CD setup, environment variables, and performance benchmarking.',
-    shortDescription: 'Migrate from Vercel/Netlify/AWS to decentralized hosting.',
+      'Step-by-step guide to migrating existing projects from centralized platforms (Netlify and AWS) to AlternateFutures. Covers DNS configuration, CI/CD setup, environment variables, and performance benchmarking.',
+    shortDescription: 'Migrate from Netlify or AWS to decentralized hosting.',
     instructorId: 'seed-instructor-1',
     capacity: 25,
     enrolledCount: 0,
@@ -375,7 +375,7 @@ const SEED_WORKSHOPS: Workshop[] = [
     price: 0,
     currency: 'USD',
     format: 'ONLINE',
-    tags: ['migration', 'vercel', 'netlify', 'devops', 'free'],
+    tags: ['migration', 'netlify', 'devops', 'free'],
     level: 'INTERMEDIATE',
     prerequisites: ['Active project on a centralized platform'],
     learningOutcomes: [

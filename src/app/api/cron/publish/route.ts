@@ -16,7 +16,7 @@ function safeCompare(a: string, b: string): boolean {
 // Maximum posts to process per cron run to avoid timeouts
 const MAX_POSTS_PER_RUN = 10
 
-// Vercel Cron Jobs trigger this endpoint via GET with Authorization header.
+// Scheduled jobs can send a GET request with a bearer token in the Authorization header.
 export async function GET(request: Request) {
   return handleCronPublish(request)
 }

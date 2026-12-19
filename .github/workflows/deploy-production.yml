@@ -1,105 +1,157 @@
-name: Deploy to Production (Alternate Clouds)
-
+name: Release website on Alternate Clouds
+on:
+  workflow_run:
+    workflows: [Check Alternate Clouds preview]
+    types: [completed]
+  push:
+    branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
-  packages: write
-
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
-
 concurrency:
-  group: alternate-clouds-production
+  group: af-website-${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || 'production' }}
   cancel-in-progress: false
 
-env:
-  IMAGE_NAME: ghcr.io/${{ github.repository }}
-
 jobs:
-  deploy:
+  source:
+    if: >-
+      github.repository == 'alternatefutures/web-alternatefutures.ai' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.path == '.github/workflows/preview.yml'))
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
-    environment: production
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+      tree: ${{ steps.source.outputs.tree }}
+      mode: ${{ steps.source.outputs.mode }}
+      renewal: ${{ steps.source.outputs.renewal }}
     steps:
-      - name: Validate deployment configuration
-        shell: bash
+      - name: Validate source and write access using the protected workflow
+        id: source
         env:
-          AF_TOKEN: ${{ secrets.AF_TOKEN }}
-          AF_ORG_ID: ${{ vars.AF_ORG_ID }}
-          AF_PROJECT_ID: ${{ vars.AF_PROJECT_ID }}
-          AF_SERVICE_ID: ${{ vars.AF_SERVICE_ID }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_EVENT: ${{ github.event.workflow_run.event }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_AUTHOR: ${{ github.event.workflow_run.actor.login }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
         run: |
           set -euo pipefail
-          test -n "$AF_TOKEN" || { echo "Missing production secret: AF_TOKEN"; exit 1; }
-          test -n "$AF_ORG_ID" || { echo "Missing production variable: AF_ORG_ID"; exit 1; }
-          test -n "$AF_PROJECT_ID" || { echo "Missing repository variable: AF_PROJECT_ID"; exit 1; }
-          test -n "$AF_SERVICE_ID" || { echo "Missing repository variable: AF_SERVICE_ID"; exit 1; }
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run ]]; then
+            [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ && "$RUN_AUTHOR" =~ ^[a-zA-Z0-9-]+$ ]]
+            permission=$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$RUN_AUTHOR/permission" --jq .permission)
+            [[ "$permission" == admin || "$permission" == write || "$permission" == maintain ]]
+            if [[ "$RUN_EVENT" == pull_request ]]; then
+              [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+              gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" |
+                jq -e --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '.state == "open" and .draft == false and .head.repo.full_name == $repo and .base.ref == "main" and .head.sha == $sha' >/dev/null
+            else
+              [[ "$RUN_EVENT" == workflow_dispatch && "$HEAD_SHA" == "$GITHUB_SHA" ]]
+              echo 'renewal=true' >> "$GITHUB_OUTPUT"
+            fi
+            echo 'mode=preview' >> "$GITHUB_OUTPUT"
+          else
+            HEAD_SHA="$GITHUB_SHA"
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$HEAD_SHA" ]]
+            echo 'mode=promote' >> "$GITHUB_OUTPUT"
+          fi
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$HEAD_SHA" --jq .tree.sha)
+          [[ "$tree" =~ ^[0-9a-f]{40}$ ]]
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
-      - name: Checkout
-        uses: actions/checkout@v4
+  image:
+    needs: source
+    if: needs.source.outputs.mode == 'preview'
+    permissions:
+      contents: read
+      packages: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
         with:
-          ref: main
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Log in to GitHub Container Registry
-        uses: docker/login-action@v3
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and publish website image
+          password: ${{ github.token }}
+      - name: Build from the checked commit in an isolated builder
+        id: build
         uses: docker/build-push-action@v6
         with:
           context: .
           push: true
-          tags: |
-            ${{ env.IMAGE_NAME }}:latest
-            ${{ env.IMAGE_NAME }}:${{ github.sha }}
+          tags: ghcr.io/alternatefutures/web-alternatefutures.ai:review-${{ github.run_id }}-${{ github.run_attempt }}
           build-args: |
             NEXT_PUBLIC_STAGING=false
+            AF_RELEASE_TREE=${{ needs.source.outputs.tree }}
 
-      - name: Install Alternate Clouds CLI
-        run: npm install -g @alternatefutures/acc@1.8.0
-
-      - name: Verify Alternate Clouds CLI
-        run: acc --version
-
-      - name: Point service at release image
-        shell: bash
+  release:
+    needs: [source, image]
+    if: >-
+      always() && !cancelled() && needs.source.result == 'success' &&
+      ((needs.source.outputs.mode == 'promote' && needs.image.result == 'skipped') ||
+       (needs.source.outputs.mode == 'preview' && needs.image.result == 'success'))
+    environment: production
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Read the last successful preview receipt for this exact source tree
+        if: needs.source.outputs.mode == 'promote'
         env:
-          AF_TOKEN: ${{ secrets.AF_TOKEN }}
-          AF_ORG_ID: ${{ vars.AF_ORG_ID }}
-          AF_SERVICE_ID: ${{ vars.AF_SERVICE_ID }}
+          GH_TOKEN: ${{ github.token }}
+          TREE: ${{ needs.source.outputs.tree }}
         run: |
           set -euo pipefail
-          release_image="${IMAGE_NAME}:${GITHUB_SHA}"
-          payload="$(jq -cn \
-            --arg serviceId "$AF_SERVICE_ID" \
-            --arg dockerImage "$release_image" \
-            '{
-              query: "mutation UpdateService($serviceId: ID!, $input: UpdateServiceInput!) { updateService(serviceId: $serviceId, input: $input) { id dockerImage } }",
-              variables: {
-                serviceId: $serviceId,
-                input: { dockerImage: $dockerImage }
-              }
-            }')"
-          response="$(curl --fail-with-body --silent --show-error \
-            https://api.alternatefutures.ai/graphql \
-            -H "Authorization: Bearer ${AF_TOKEN}" \
-            -H "X-Organization-Id: ${AF_ORG_ID}" \
-            -H "Content-Type: application/json" \
-            --data "$payload")"
-          jq -e '(.errors // []) | length == 0' <<<"$response" >/dev/null
-          test "$(jq -r '.data.updateService.dockerImage // empty' <<<"$response")" = "$release_image"
-
-      - name: Redeploy production service
+          [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+          receipt="preview-$TREE"
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$receipt&per_page=30" --jq '.artifacts[] | select(.expired == false) | .workflow_run.id')
+          for run in $runs; do
+            [[ "$run" =~ ^[0-9]+$ ]]
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" | jq -e '.path == ".github/workflows/deploy-production.yml" and .event == "workflow_run" and .conclusion == "success" and .head_branch == "main"' >/dev/null; then
+              gh run download "$run" -n "$receipt" -D "$RUNNER_TEMP/verified-preview"
+              exit 0
+            fi
+          done
+          echo 'No verified preview for this tree. Run Check Alternate Clouds preview on main and then rerun this release.' >&2
+          exit 1
+      - name: Verify the preview or release the same digest
         env:
           AF_TOKEN: ${{ secrets.AF_TOKEN }}
           AF_ORG_ID: ${{ vars.AF_ORG_ID }}
           AF_PROJECT_ID: ${{ vars.AF_PROJECT_ID }}
           AF_SERVICE_ID: ${{ vars.AF_SERVICE_ID }}
-        run: acc services deploy "$AF_SERVICE_ID" --yes
+          AF_PREVIEWS_ENABLED: ${{ vars.AF_PREVIEWS_ENABLED || 'true' }}
+          AF_RENEW: ${{ needs.source.outputs.renewal }}
+          MODE: ${{ needs.source.outputs.mode }}
+          TREE: ${{ needs.source.outputs.tree }}
+          IMAGE_DIGEST: ${{ needs.image.outputs.digest }}
+        run: node .github/scripts/alternate-clouds.mjs
+      - uses: actions/upload-artifact@v4
+        if: needs.source.outputs.mode == 'preview'
+        with:
+          name: preview-${{ needs.source.outputs.tree }}
+          path: ${{ runner.temp }}/verified-preview/receipt.json
+          if-no-files-found: error
+          retention-days: 2

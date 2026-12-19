@@ -125,7 +125,7 @@ export default function CloudsPage() {
                   <div className="ac-feature-text">
                     <h3 className="ac-feature-title">Radically Cheaper</h3>
                     <p className="ac-feature-desc">
-                      30–80% less cost than big tech like AWS or Vercel. <strong>Flat pricing, no surprises.</strong>
+                      Choose your compute resources and <strong>set a spending limit</strong> before you deploy.
                     </p>
                   </div>
                 </li>

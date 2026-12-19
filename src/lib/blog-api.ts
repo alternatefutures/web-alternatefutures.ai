@@ -294,7 +294,7 @@ Join our [Discord](https://discord.gg/YW6zZfZZUU) if you get stuck — the commu
 
 Thousands of Web3 projects that relied on these platforms are now looking for alternatives. The options aren't great:
 
-- **Vercel/Netlify** — centralized, US-based, and increasingly expensive at scale
+- **Managed hosting** — the provider controls where your application runs
 - **Self-hosted IPFS** — requires significant DevOps expertise
 - **Raw Akash/Filecoin** — powerful but complex for most teams
 

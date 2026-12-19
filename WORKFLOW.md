@@ -1,456 +1,84 @@
-# Development Workflow
+# Website development and releases
 
-This document outlines the development workflow, branching strategy, and best practices for contributing to the Alternate Futures website.
+Open a pull request against `main` and review its Alternate Clouds preview before merging. Production uses the exact image that passed preview verification. A merge that changes the reviewed files needs a new preview.
 
-## Branch Structure
+## Start a change
 
-Our repository follows a three-tier branching strategy designed for stability, testing, and rapid iteration.
+Create a branch from the current `main` and keep the change focused. Include tests and documentation where relevant. For a visual change, include desktop and mobile screenshots in the pull request.
 
-```
-main     ← Production (protected, requires PR)
-  ↑
-staging  ← Pre-production testing (stable, tested features)
-  ↑
-develop  ← Active development (integration branch)
-  ↑
-feature/* ← Feature branches (individual work)
-```
+Use descriptive branch names and small commits following the [contribution guidelines](CONTRIBUTING.md#commit-messages). If the change needs a version bump, follow [Semantic Versioning](https://semver.org/) and include the version and changelog edits in the PR so the preview covers them.
 
-### Branch Purposes
+## Local checks
 
-#### `main` - Production Branch
-- **Purpose**: Production-ready code deployed to live site
-- **Protection**: Protected branch, requires pull request reviews
-- **Deployment**: Auto-deploys to https://alternatefutures.ai via Fleek/IPFS
-- **Merge from**: `staging` only
-- **Stability**: Must always be deployable
-- **Testing**: Fully tested, QA approved
-
-#### `staging` - Pre-Production Branch
-- **Purpose**: Final testing and validation before production
-- **Protection**: Semi-protected, limited direct commits
-- **Deployment**: May deploy to staging environment
-- **Merge from**: `develop` only
-- **Stability**: Should be stable, undergoing final QA
-- **Testing**: Feature-complete, integration tested
-
-#### `develop` - Development Branch
-- **Purpose**: Integration branch for ongoing development
-- **Protection**: Open for direct commits by maintainers
-- **Merge from**: Feature branches, hotfix branches
-- **Stability**: May be unstable, active development
-- **Testing**: Unit tests passing, features may be incomplete
-
-#### `feature/*` - Feature Branches
-- **Purpose**: Individual feature development
-- **Naming**: `feature/description-of-feature`
-- **Merge to**: `develop`
-- **Lifetime**: Delete after merging
-- **Examples**:
-  - `feature/add-blog-section`
-  - `feature/update-consulting-page`
-  - `feature/improve-mobile-nav`
-
-## Development Workflow
-
-### 1. Starting New Work
-
-Always create feature branches from `develop`:
+To reproduce [Check Alternate Clouds preview](.github/workflows/preview.yml), use Node.js 22 and run these commands from the repository root.
 
 ```bash
-# Update your local develop branch
-git checkout develop
-git pull origin develop
-
-# Create a new feature branch
-git checkout -b feature/your-feature-name
-
-# Example:
-git checkout -b feature/add-contact-form
+npm ci
+./node_modules/.bin/vitest run
+node --test .github/scripts/alternate-clouds.checks.mjs
 ```
 
-### 2. During Development
+The [Dockerfile](Dockerfile) builds the standalone Next.js application with Node.js 20 and pnpm 10.12.1. When updating dependencies, keep both lockfiles current. See [local setup](README.md#setup) for the pnpm build.
 
-Make commits with clear, descriptive messages:
+## Review a pull request
 
-```bash
-# Stage your changes
-git add <files>
+1. Open a non-draft PR against `main` from a branch in `alternatefutures/web-alternatefutures.ai`. **Check Alternate Clouds preview** runs on opening, reopening, new commits and marking a draft ready. The check accepts PRs from owners, members and collaborators in the same repository.
+2. After a successful check, [Release website on Alternate Clouds](.github/workflows/deploy-production.yml) runs in preview mode. The workflow on `main` checks that the triggering user has write, maintain or admin access and that the checked commit is still the open PR's head. It builds the image in a separate job from the one that uses the cloud token.
+3. In GitHub Actions, open the **Release website on Alternate Clouds** run for that preview. Follow the verified website link in the summary. Check the changed pages, keyboard navigation, mobile layout and browser console. A passing test run alone does not confirm that a preview is live.
+4. Merge once review is complete and the preview is still active. Keep the branch up to date with `main`. If the base changes or a conflict resolution modifies files, update the branch and review the resulting preview again.
 
-# Commit with descriptive message
-git commit -m "feat: add contact form component"
+Preview URLs are public. The preview service has no application environment variables and sends a `noindex` header. Keep private drafts, credentials and personal data out of the image. Each preview deployment has a **120-minute runtime limit and a $1 budget cap**. The preview can stop before the two hours are up.
 
-# Push to remote regularly
-git push origin feature/your-feature-name
-```
+## How production verification works
 
-**Commit Message Format:**
-```
-type: brief description
+A push to `main` starts **Release website on Alternate Clouds** in promotion mode. The workflow checks that the commit is still at the tip of `main`. Two identifiers connect a preview to a production release.
 
-Longer explanation if needed
+| Identifier | What the workflow verifies |
+| --- | --- |
+| Git tree SHA | The merged files must match the previewed files exactly. A clean merge or squash can change the commit SHA while preserving the tree. |
+| Container image digest | The live preview and the production deployment must use the same `ghcr.io/alternatefutures/web-alternatefutures.ai@sha256:…` image. Promotion skips the build job. |
 
-- Bullet points for details
-- Multiple changes listed clearly
-```
+The release workflow looks for the `preview-<tree SHA>` artifact from a successful preview run of the protected release workflow. Its `receipt.json` records `tree`, `imageDigest`, `serviceId` and `deploymentId`. GitHub keeps the artifact for two days. The release still requires the recorded preview deployment to be active, even while the receipt is available.
 
-**Types:**
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation changes
-- `style`: Code style/formatting (no logic change)
-- `refactor`: Code refactoring
-- `test`: Adding/updating tests
-- `chore`: Maintenance tasks
+[The release script](.github/scripts/alternate-clouds.mjs) checks the selected service, preview limits and image, then requests the following paths on the preview before updating production through the Alternate Clouds GraphQL API.
 
-### 3. Keeping Your Branch Updated
+- `/af-release.txt` must contain the exact Git tree SHA embedded during the image build.
+- `/` and `/blog` must include a heading and the Alternate Futures name.
+- `/blog/rss.xml` must return an RSS feed with at least one item.
 
-Regularly sync with `develop` to avoid conflicts:
+Every request must return HTTP 200. Preview responses must also include `X-Robots-Tag` with `noindex`. The script checks for an active production deployment with the expected digest and repeats the content checks on [www.alternatefutures.ai](https://www.alternatefutures.ai) and [alternatefutures.ai](https://alternatefutures.ai). Both domains keep their existing DNS records.
 
-```bash
-# While on your feature branch
-git fetch origin
-git rebase origin/develop
+To verify a release independently, compare the digest in the preview receipt with the image on the **active deployment** in Alternate Clouds. At the released commit, `git rev-parse 'HEAD^{tree}'` should match the value served by [www](https://www.alternatefutures.ai/af-release.txt) and [the apex domain](https://alternatefutures.ai/af-release.txt).
 
-# Or if you prefer merging:
-git merge origin/develop
-```
+## First release or expired preview
 
-### 4. Creating a Pull Request
+Use this sequence when first enabling the workflows, when the preview has expired, or when the merged tree differs from the PR head. Select `main` for **both** manual runs.
 
-When your feature is ready:
+1. Run **Check Alternate Clouds preview** from GitHub Actions, or use `gh workflow run preview.yml --ref main`.
+2. Wait for the check and the automatic follow-up **Release website on Alternate Clouds** preview run to succeed. Review the URL in the follow-up run summary.
+3. Run **Release website on Alternate Clouds** manually, or use `gh workflow run deploy-production.yml --ref main`. Confirm that production verification succeeds for both domains.
 
-```bash
-# Push your latest changes
-git push origin feature/your-feature-name
+A matching live preview can be reused. To renew an expired preview, wait for the previous deployment to close. The manual check can start a fresh deployment once all earlier attempts for that preview show `CLOSED` or `PERMANENTLY_FAILED`.
 
-# Create PR via GitHub web interface or CLI
-gh pr create --base develop --head feature/your-feature-name
-```
+If `main` advances during these steps, check the new tree before releasing it. If a production deployment times out, inspect the active deployment and image in Alternate Clouds before retrying. A timeout can occur after the provider accepts the deployment. To roll back a change, open a revert PR against `main` and follow the same review and verification process.
 
-**PR Checklist:**
-- [ ] Code builds successfully (`npm run build`)
-- [ ] All tests pass (`npm test` when available)
-- [ ] No new security vulnerabilities (`npm audit`)
-- [ ] Documentation updated if needed
-- [ ] Clear PR description explaining changes
-- [ ] Screenshots/videos for UI changes
-- [ ] Linked to related issues
+## Maintainer setup
 
-### 5. Code Review Process
+Configure the GitHub `production` environment for the release job. The website service must already be active on port 3000 with the slug `alternate-futures-website` and both production hostnames.
 
-**For Authors:**
-- Respond to feedback promptly
-- Make requested changes as new commits
-- Push updates to the same branch
-- Request re-review when ready
+| Setting | Value |
+| --- | --- |
+| Secret `AF_TOKEN` | Alternate Clouds personal access token with permission to manage services and deployments in the website project. |
+| Variable `AF_ORG_ID` | The Alternate Futures team organization, `MJ2XOZuDV31PX55QFth9D`. |
+| Variable `AF_PROJECT_ID` | The team project that owns the website service. |
+| Variable `AF_SERVICE_ID` | The existing production website service ID. |
+| Variable `AF_PREVIEWS_ENABLED` | Defaults to `true`. Set to `false` to prevent new paid previews. |
 
-**For Reviewers:**
-- Review within 48 hours when possible
-- Provide constructive feedback
-- Test locally if significant changes
-- Approve when satisfied
+The image job uses GitHub's built-in token to publish to GitHub Container Registry. Keep the Alternate Clouds token in the protected release environment and out of PR checks, Docker build arguments and preview containers.
 
-### 6. Merging to Develop
+## Related documentation
 
-Once approved:
-
-```bash
-# Merge the PR (via GitHub interface or CLI)
-gh pr merge --squash feature/your-feature-name
-
-# Delete the feature branch (automated or manual)
-git branch -d feature/your-feature-name
-git push origin --delete feature/your-feature-name
-```
-
-## Promotion Workflow
-
-### Develop → Staging
-
-When features are ready for pre-production testing:
-
-```bash
-# Switch to staging
-git checkout staging
-git pull origin staging
-
-# Merge develop (or specific commits)
-git merge develop
-
-# Or cherry-pick specific commits
-git cherry-pick <commit-hash>
-
-# Push to staging
-git push origin staging
-
-# Test thoroughly on staging
-```
-
-**Staging Testing Checklist:**
-- [ ] All features work as expected
-- [ ] No regressions in existing functionality
-- [ ] Mobile responsive on real devices
-- [ ] Cross-browser testing (Chrome, Firefox, Safari)
-- [ ] Performance acceptable (load times, bundle size)
-- [ ] Security headers verified
-- [ ] No console errors
-
-### Staging → Main (Production Release)
-
-When staging is fully tested and approved:
-
-```bash
-# Switch to main
-git checkout main
-git pull origin main
-
-# Merge staging
-git merge staging
-
-# Tag the release
-git tag -a v1.0.0 -m "Release version 1.0.0"
-
-# Push to main (triggers production deployment)
-git push origin main
-git push origin v1.0.0
-
-# Update CHANGELOG.md
-# Document release in GitHub Releases
-```
-
-**Pre-Production Checklist:**
-- [ ] Full QA testing completed on staging
-- [ ] Stakeholder approval received
-- [ ] CHANGELOG.md updated
-- [ ] Release notes prepared
-- [ ] Rollback plan documented
-- [ ] Monitoring plan in place
-
-## Hotfix Workflow
-
-For urgent production fixes:
-
-```bash
-# Create hotfix branch from main
-git checkout main
-git pull origin main
-git checkout -b hotfix/critical-bug-fix
-
-# Make the fix
-# Commit changes
-git commit -m "fix: resolve critical security issue"
-
-# Create PR targeting main
-gh pr create --base main --head hotfix/critical-bug-fix
-
-# After merge, backport to develop
-git checkout develop
-git cherry-pick <hotfix-commit-hash>
-git push origin develop
-
-# Delete hotfix branch
-git branch -d hotfix/critical-bug-fix
-```
-
-## Release Process
-
-### Versioning
-
-We follow [Semantic Versioning](https://semver.org/):
-
-**MAJOR.MINOR.PATCH** (e.g., 1.2.3)
-
-- **MAJOR**: Breaking changes, incompatible API changes
-- **MINOR**: New features, backward-compatible
-- **PATCH**: Bug fixes, backward-compatible
-
-### Creating a Release
-
-```bash
-# 1. Ensure main is up to date
-git checkout main
-git pull origin main
-
-# 2. Update version in package.json
-npm version minor  # or major/patch
-
-# 3. Update CHANGELOG.md
-# Add release notes, features, fixes
-
-# 4. Commit version bump
-git add package.json CHANGELOG.md
-git commit -m "chore: bump version to 1.2.0"
-
-# 5. Tag the release
-git tag -a v1.2.0 -m "Release version 1.2.0"
-
-# 6. Push to remote
-git push origin main --tags
-
-# 7. Build and verify
-npm run build
-
-# 8. Generate IPFS CID
-ipfs add -r out/
-
-# 9. Create GitHub Release
-gh release create v1.2.0 \
-  --title "v1.2.0 - Feature Release" \
-  --notes "$(cat release-notes.md)"
-
-# 10. Update MIRRORS.md with new IPFS CID
-```
-
-## Best Practices
-
-### Branch Management
-
-✅ **DO:**
-- Keep feature branches small and focused
-- Delete branches after merging
-- Regularly sync with develop
-- Use descriptive branch names
-- Create PRs early for feedback
-
-❌ **DON'T:**
-- Commit directly to main
-- Let feature branches live for weeks
-- Mix unrelated changes in one branch
-- Use vague branch names like "updates" or "fixes"
-
-### Commit Practices
-
-✅ **DO:**
-- Write clear, descriptive commit messages
-- Make atomic commits (one logical change)
-- Commit often, push regularly
-- Reference issues in commits (`fixes #123`)
-
-❌ **DON'T:**
-- Commit WIP code to shared branches
-- Write vague messages like "fix stuff"
-- Make massive commits with unrelated changes
-- Commit secrets or API keys
-
-### Testing Before Merge
-
-**Always verify:**
-```bash
-# Clean install
-rm -rf node_modules package-lock.json
-npm install
-
-# Lint
-npm run lint
-
-# Build
-npm run build
-
-# Security audit
-npm audit
-```
-
-## Conflict Resolution
-
-When you encounter merge conflicts:
-
-```bash
-# 1. Fetch latest changes
-git fetch origin
-
-# 2. Attempt merge/rebase
-git rebase origin/develop
-# or
-git merge origin/develop
-
-# 3. Resolve conflicts in your editor
-# Git will mark conflicts with <<<<<<<, =======, >>>>>>>
-
-# 4. Stage resolved files
-git add <resolved-files>
-
-# 5. Continue rebase/merge
-git rebase --continue
-# or
-git commit
-
-# 6. Push (may need force push for rebase)
-git push origin feature/your-branch --force-with-lease
-```
-
-## Emergency Procedures
-
-### Rolling Back a Deployment
-
-If a critical issue is discovered in production:
-
-```bash
-# 1. Identify the last good commit
-git log --oneline
-
-# 2. Revert to previous commit
-git revert <bad-commit-hash>
-
-# 3. Push immediately
-git push origin main
-
-# 4. Create hotfix for proper fix
-# Follow hotfix workflow above
-```
-
-### Broken Build on Main
-
-If main branch build is broken:
-
-```bash
-# 1. Identify breaking commit
-git bisect start
-git bisect bad HEAD
-git bisect good <last-known-good-commit>
-
-# 2. Revert the breaking commit
-git revert <breaking-commit>
-git push origin main
-
-# 3. Create issue for proper fix
-# 4. Fix on feature branch and test thoroughly
-```
-
-## Resources
-
-### Quick Reference
-
-```bash
-# Start new feature
-git checkout develop && git pull && git checkout -b feature/name
-
-# Update your branch
-git fetch origin && git rebase origin/develop
-
-# Create PR
-gh pr create --base develop
-
-# Promote to staging
-git checkout staging && git merge develop && git push
-
-# Release to production
-git checkout main && git merge staging && git tag v1.0.0 && git push --tags
-```
-
-### Related Documentation
-
-- [CONTRIBUTING.md](CONTRIBUTING.md) - How to contribute
-- [GOVERNANCE.md](GOVERNANCE.md) - Decision-making process
-- [SECURITY.md](SECURITY.md) - Security policies
-- [CHANGELOG.md](CHANGELOG.md) - Version history
-
-## Questions?
-
-- **GitHub Discussions**: For workflow questions
-- **GitHub Issues**: Report workflow problems
-- **Email**: system@alternatefutures.ai
-
----
-
-**Remember**: Good workflow habits lead to stable software. When in doubt, ask in discussions before pushing!
+- [Contribution guidelines](CONTRIBUTING.md)
+- [Governance](GOVERNANCE.md)
+- [Security policy](SECURITY.md)
+- [Change history](CHANGELOG.md)

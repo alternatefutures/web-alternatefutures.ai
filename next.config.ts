@@ -52,6 +52,11 @@ const nextConfig: NextConfig = {
     return [
       {
         source: '/:path*',
+        has: [{ type: 'host', value: 'af-web-review-[a-z0-9-]+-(?:app|agent)\\.alternatefutures\\.ai' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }],
+      },
+      {
+        source: '/:path*',
         headers: [
           {
             key: 'X-DNS-Prefetch-Control',

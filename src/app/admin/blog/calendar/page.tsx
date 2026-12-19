@@ -48,7 +48,7 @@ const SAMPLE_BRIEFS: CalendarBrief[] = [
   { id: '2', title: 'IPFS vs Traditional CDN Performance', status: 'scheduled', date: '2026-02-10', author: 'Content Team', contentType: 'blog' },
   { id: '3', title: 'Serverless Functions on AlternateFutures', status: 'review', date: '2026-02-14', author: 'DevRel', contentType: 'tutorial' },
   { id: '4', title: 'AI Agent Deployment Guide', status: 'draft', date: '2026-02-20', author: 'Content Team', contentType: 'blog' },
-  { id: '5', title: 'Case Study: Migrating from Vercel', status: 'draft', date: '2026-02-25', author: 'Marketing', contentType: 'case-study' },
+  { id: '5', title: 'Case Study: Migrating a Next.js App to Alternate Clouds', status: 'draft', date: '2026-02-25', author: 'Marketing', contentType: 'case-study' },
   { id: '6', title: 'Arweave Permanent Storage Deep Dive', status: 'scheduled', date: '2026-03-05', author: 'DevRel', contentType: 'blog' },
 ]
 

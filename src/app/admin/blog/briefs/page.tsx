@@ -82,10 +82,10 @@ const SAMPLE_BRIEFS: ContentBrief[] = [
   },
   {
     id: '3',
-    title: 'Migrating from Vercel to AlternateFutures',
+    title: 'Migrating a Next.js App to Alternate Clouds',
     status: 'assigned',
     contentType: 'case-study',
-    targetKeywords: ['migrate vercel', 'platform migration', 'decentralized alternative'],
+    targetKeywords: ['Next.js migration', 'platform migration', 'decentralized alternative'],
     assignedWriter: 'Marketing',
     assignedReviewer: 'DevRel Lead',
     deadline: '2026-02-28',

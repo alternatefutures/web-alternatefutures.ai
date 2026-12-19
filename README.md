@@ -3,54 +3,28 @@
 # ✨ Main Website ✨
 # alternatefutures.ai
 
-Next.js-based company website featuring homepage, consulting services, and products pages.
+The Alternate Futures company website, including the homepage, products, consulting services and blog.
 
 ## Setup
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+The [Dockerfile](Dockerfile) uses Node.js 20 and pnpm 10.12.1. With those versions installed, run the following from the repository root.
 
-2. **Run development server:** 
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-3. **Build for production:**
-   ```bash
-   pnpm build
-   ```
-   This generates the Next.js standalone application used by the production container.
+Open [localhost:3000](http://localhost:3000). Run `pnpm build` to generate the standalone Next.js application. The [CI checks](WORKFLOW.md#local-checks) also exercise the npm lockfile on Node.js 22.
 
 ## Deployment
 
-### Alternate Clouds production deployment
+Alternate Clouds runs the website as a standalone Next.js container on port 3000. GitHub Actions builds the image once for review and promotes the **same SHA-256 image digest** to production.
 
-Production is a Next.js standalone container deployed as an Alternate Clouds service. A push to
-`main` builds and publishes `ghcr.io/alternatefutures/web-alternatefutures.ai:latest`, then redeploys
-the configured service with the official `@alternatefutures/acc` CLI.
+1. Open a non-draft pull request from this repository against `main`. [Check Alternate Clouds preview](.github/workflows/preview.yml) tests the PR head. For eligible runs, [Release website on Alternate Clouds](.github/workflows/deploy-production.yml) then builds the image and verifies a public preview. Open the link in the release run summary.
+2. Review the preview before merging. Each preview deployment has a **120-minute runtime limit and a $1 budget cap**. Keep the branch current so the merged Git tree exactly matches the reviewed files.
+3. A push to `main` triggers production verification. The release requires a successful preview receipt for that tree and a matching live preview. It verifies the deployed image and checks both [www.alternatefutures.ai](https://www.alternatefutures.ai) and [alternatefutures.ai](https://alternatefutures.ai). DNS stays unchanged.
 
-The GitHub production environment requires:
-
-- Secret `AF_TOKEN`: an Alternate Clouds personal access token
-- Variable `AF_ORG_ID`: `MJ2XOZuDV31PX55QFth9D` (the preferred **Alternate Futures** organization)
-- Variable `AF_PROJECT_ID`: the project that owns the website service
-- Variable `AF_SERVICE_ID`: the production website service
-- An Alternate Clouds service configured to expose port 3000
-
-All Alternate Futures production deployments must target the team organization above, not a
-personal organization. The workflow publishes an immutable image for the commit, updates the
-service's image reference through the Alternate Clouds GraphQL API, and then deploys that exact
-release.
-
-The workflow fails closed when any required value is missing. It does not report a successful
-deployment unless the official `acc services deploy` command succeeds.
-
-### Requirements
-- Node.js version 20 or higher (specified in `.nvmrc`)
-- Next.js 15.5.3
+For the first release or an expired preview, run **Check Alternate Clouds preview** on `main`. Wait for the follow-up preview deployment to succeed, then run **Release website on Alternate Clouds** on `main`. See [the release guide](WORKFLOW.md) for setup, verification and recovery.
 
 ## Project Structure
 
@@ -59,6 +33,7 @@ deployment unless the official `acc services deploy` command succeeds.
 ├── src/
 │   ├── app/         # Next.js App Router pages
 │   │   ├── page.tsx           # Homepage
+│   │   ├── blog/              # Blog, articles and RSS
 │   │   ├── consulting/        # Consulting page
 │   │   └── products/          # Products page
 │   └── components/  # React components
@@ -68,10 +43,11 @@ deployment unless the official `acc services deploy` command succeeds.
 
 ## Pages
 
-- **Homepage (/)** - Company overview with wave divider
+- **Homepage (/)** - Company overview
+- **Blog (/blog)** - Articles and RSS feed
 - **Consulting (/consulting)** - Services and offerings
 - **Products (/products)** - Product offerings including Web Services
-- **Web Services (/products/web-services)** - Distributed infrastructure platform
+- **Alternate Clouds (/products/clouds)** - Cloud infrastructure platform
 
 ## Related Repositories
 
@@ -83,7 +59,7 @@ This website showcases our products. For developer resources:
 
 ## Tech Stack
 
-- Next.js 15.5.3
+- Next.js 16
 - React 19
 - TypeScript
 - Next.js standalone server output
@@ -109,9 +85,6 @@ Both WOFF2 and TTF formats are included for maximum browser compatibility.
 
 ## Development Notes
 
-### Email Links
-All contact buttons link to: `mailto:system@alternatefutures.ai`
-
 ### Font Tools
 To regenerate or process fonts, use npx to run tools without installing them:
 ```bash
@@ -120,11 +93,7 @@ npx glyphhanger --subset=*.ttf --formats=woff2
 ```
 
 ### Routing
-Clean URLs are enabled via `public/_redirects` file:
-- `/consulting` → `consulting.html`
-- `/products` → `products.html`
-
-Legacy static-host redirects remain for mirrors; production runs as a container on Alternate Clouds.
+Next.js serves the routes in [src/app](src/app). See [next.config.ts](next.config.ts) for redirects and HTTP headers.
 
 ## Documentation
 
@@ -146,7 +115,6 @@ Legacy static-host redirects remain for mirrors; production runs as a container 
 - **Privacy Policy**: Available at [/privacy](/privacy)
 - **Security Headers**: Comprehensive CSP, frame protection, referrer policy
 - **Consent-Based Analytics**: Google Analytics loads only after a visitor opts in; advertising signals are disabled
-- **Censorship Resistant**: IPFS deployment with multiple access methods
 
 ## Security Features
 
@@ -157,7 +125,6 @@ This project implements defense-in-depth security:
 - ✅ **Referrer Policy** - No referrer leakage to external sites
 - ✅ **DNS Prefetch Control** - Privacy-focused DNS handling
 - ✅ **Limited External Resources** - Site assets are self-hosted; consented analytics is loaded from Google
-- ✅ **Static Site** - No server-side processing or data collection
 - ✅ **Regular Audits** - Automated security scanning via Dependabot
 - ✅ **Open Source** - Fully auditable codebase
 
@@ -171,14 +138,6 @@ Public-site analytics is **optional**:
 - Contact and access-request information is used only for the stated business purpose
 
 See [Privacy Policy](/privacy) for full details.
-
-## Censorship Resistance
-
-Multiple access methods ensure availability:
-- **HTTPS**: https://alternatefutures.ai
-- **IPFS**: Via any public gateway (CID in releases)
-- **Self-hosting**: Clone and deploy yourself
-- **Community mirrors**: See [MIRRORS.md](MIRRORS.md)
 
 ## Community
 
