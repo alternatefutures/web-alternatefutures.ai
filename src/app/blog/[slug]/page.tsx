@@ -4,6 +4,7 @@ import { fetchPostBySlug, fetchPublishedPosts, type BlogPost } from '@/lib/publi
 import { renderArticle, type ArticleHeading } from '../article'
 import { captionFor, coverFor, StoryCard } from '../Editorial'
 import Newsletter from '../Newsletter'
+import { publicationName } from '../publication'
 import CopyPostLink from './CopyPostLink'
 import '../post.css'
 
@@ -65,6 +66,7 @@ export async function generateMetadata({ params }: PostPageProps): Promise<Metad
     alternates: { canonical: url },
     openGraph: {
       title,
+      siteName: publicationName,
       description,
       type: 'article',
       publishedTime: post.publishedAt || undefined,
@@ -177,6 +179,7 @@ export default async function BlogPostPage({ params }: PostPageProps) {
   const schema = {
     '@context': 'https://schema.org',
     '@type': 'Article',
+    isPartOf: { '@type': 'Blog', name: publicationName, url: new URL('/blog', siteUrl).href },
     headline: post.title,
     description: post.seoDescription || post.excerpt || undefined,
     image: [new URL(cover, siteUrl).href],
@@ -204,14 +207,14 @@ export default async function BlogPostPage({ params }: PostPageProps) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}
         />
-        <nav className="af-post-crumbs" aria-label="Blog navigation">
+        <nav className="af-post-crumbs" aria-label="Post navigation">
           <div>
-            <a href="/blog">AF Blog</a>
+            <a href="/blog">{publicationName}</a>
             {primaryTag && (
-              <>
+              <span className="af-crumb-topic">
                 <span aria-hidden="true">/</span>
                 <a href={tagUrl(primaryTag.slug)}>{primaryTag.name}</a>
-              </>
+              </span>
             )}
           </div>
           <a href="/blog"><span aria-hidden="true">←</span> All posts</a>
