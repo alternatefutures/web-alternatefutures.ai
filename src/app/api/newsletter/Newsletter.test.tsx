@@ -18,12 +18,12 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-describe('AF Blog newsletter', () => {
+describe('Dispatches from the future newsletter', () => {
   it('validates, accepts a keyboard request and explains the remaining confirmation', async () => {
     const user = userEvent.setup()
     render(<Newsletter />)
     const input = screen.getByLabelText('Email address')
-    expect(screen.getByRole('region')).toHaveAttribute('id', 'subscribe')
+    expect(screen.getByRole('region', { name: 'Subscribe to Dispatches from the future' })).toHaveAttribute('id', 'subscribe')
     expect(screen.getByRole('link', { name: 'Privacy policy' })).toHaveAttribute('href', '/privacy#marketing')
     await user.click(screen.getByRole('button', { name: 'Subscribe' }))
     expect(post).not.toHaveBeenCalled()
@@ -33,6 +33,7 @@ describe('AF Blog newsletter', () => {
     const status = await screen.findByRole('status')
     expect(status).toHaveFocus()
     expect(status).toHaveTextContent('Reply “Subscribe”')
+    expect(status).toHaveTextContent('Dispatches from the future')
     expect(post).toHaveBeenCalledTimes(1)
     expect(post.mock.calls[0][0]).toBe('/api/newsletter')
     expect(JSON.parse(post.mock.calls[0][1].body)).toEqual({

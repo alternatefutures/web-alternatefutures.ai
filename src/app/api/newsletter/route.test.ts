@@ -34,6 +34,8 @@ describe('newsletter confirmation requests', () => {
     const [mail, options] = send.mock.calls[0]
     expect(mail.to).toBe(signup.email)
     expect(mail.replyTo).toBe('requests@example.org')
+    expect(mail.subject).toBe('Confirm your subscription to Dispatches from the future')
+    expect(mail.text).toContain('Dispatches from the future')
     expect(mail.text).toContain('Reply with “Subscribe”')
     expect(mail.text).toContain(newsletterDescription)
     expect(mail.text).toContain(newsletterVersion)

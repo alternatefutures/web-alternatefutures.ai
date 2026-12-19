@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import { isValidEmail } from '../request-access/form'
 import { newsletterDescription, newsletterVersion } from './consent'
+import { publicationName } from '../../blog/publication'
 
 const maxBytes = 2048
 
@@ -60,13 +61,13 @@ export async function POST(request: Request) {
       from: 'Alternate Futures <noreply@updates.alternatefutures.ai>',
       to: email,
       replyTo: process.env.ACCESS_REQUEST_EMAIL || 'system@alternatefutures.ai',
-      subject: 'Confirm your AF Blog subscription request',
+      subject: `Confirm your subscription to ${publicationName}`,
       text: [
-        'Reply with “Subscribe” to confirm you want the monthly AF Blog newsletter from Alternate Futures.',
+        `Reply with “Subscribe” to confirm you want to receive ${publicationName} from Alternate Futures.`,
         newsletterDescription,
         'Our team will process your reply. You can unsubscribe at any time.',
         'If you didn’t request this newsletter, ignore this email. No subscription will be created.',
-        `Request from the AF Blog signup form on ${date} (UTC). Notice version ${newsletterVersion}.`,
+        `Requested through the ${publicationName} signup form on ${date} (UTC). Notice version ${newsletterVersion}.`,
       ].join('\n\n'),
     }, { idempotencyKey: `af-blog-${newsletterVersion}-${date}-${key}` })
     if (result.error || !result.data?.id) return reply(503)
