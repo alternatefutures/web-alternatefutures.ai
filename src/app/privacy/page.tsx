@@ -1,5 +1,6 @@
 import AnalyticsPrivacyControls from '@/components/AnalyticsPrivacyControls'
 import PolicyPage, { contact, policyMetadata, websiteOperator } from '@/components/PolicyPage'
+import { publicationName } from '../blog/publication'
 
 const title = 'Privacy & Cookie Notice'
 export const metadata = policyMetadata('/privacy', title,
@@ -51,6 +52,11 @@ export default function PrivacyPage() {
           <p>We use this information to acknowledge and answer your request. We rely on our legitimate
             interest in handling inquiries or, if you ask us to take steps toward a contract with you,
             on those steps or performance of the contract.</p>
+          <h3>Searching {publicationName}</h3>
+          <p>The website receives search words and filters in the requested address. We use them
+            to find and display articles based on our legitimate interest in providing a searchable
+            archive. Searches can appear in your browser history and request logs. Avoid putting
+            personal or confidential information in a search. We exclude search results from analytics.</p>
           <h3>Signing in</h3>
           <p>Our staff sign-in service uses an email address, a verification code and session tokens
             to authenticate authorized users. Our legitimate interest is in controlling access to the
@@ -64,6 +70,9 @@ export default function PrivacyPage() {
           <p>We use consent for marketing emails. The optional checkbox is separate from your
             request and from website analytics. Leaving it blank does not change an earlier
             subscription. We record the choice, its source and time, and the wording of any opt-in.</p>
+          <p>If you sign up for <a href="/blog#subscribe">{publicationName}</a>, we use your email address to send a confirmation request.
+            Reply “Subscribe” to confirm with our team. We use that reply as a record of consent.
+            You can also read the <a href="/blog/rss.xml">RSS feed</a> without subscribing by email.</p>
           <p><strong>You can object to direct marketing at any time.</strong> Use the unsubscribe
             link in a marketing email or <a href={'mailto:' + contact + '?subject=Unsubscribe'}>email
             us to unsubscribe</a>. We will stop sending marketing to that address. You can still

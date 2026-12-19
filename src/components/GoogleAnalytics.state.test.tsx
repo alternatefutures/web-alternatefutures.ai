@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const navigation = vi.hoisted(() => ({ pathname: '/' }))
-vi.mock('next/navigation', () => ({ usePathname: () => navigation.pathname }))
+vi.mock('next/navigation', () => ({ usePathname: () => navigation.pathname, useSearchParams: () => new URLSearchParams(window.location.search) }))
 
 import AnalyticsPrivacyControls from './AnalyticsPrivacyControls'
 import GoogleAnalytics, {
@@ -51,6 +51,14 @@ afterEach(() => {
 })
 
 describe('Analytics choices', () => {
+  it('keeps free-text blog searches private even with an existing opt-in', () => {
+    saveAnalyticsConsent('accepted')
+    goTo('/blog?q=private+notes')
+    render(<GoogleAnalytics />)
+    expect(tag()).toBeNull()
+    expect(calls()).toEqual([])
+  })
+
   it('never calls Google for a new visitor, a fabricated event or a refusal', () => {
     const old = 'af-analytics-consent-v2'
     window.localStorage.setItem(old, 'accepted')

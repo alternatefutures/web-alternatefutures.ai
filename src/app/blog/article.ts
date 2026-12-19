@@ -20,15 +20,69 @@ export function articleImage(source: string | null): string | null {
   }
 }
 
-export function renderArticle(markdown: string) {
+export interface ArticleHeading {
+  id: string
+  label: string
+}
+
+function headingLabel(text: string) {
+  const entities: Record<string, string> = {
+    '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'",
+  }
+  return text.replace(/<[^>]*>/g, '')
+    .replace(/&(?:amp|lt|gt|quot|#39);/g, entity => entities[entity])
+    .trim()
+}
+
+export function renderArticle(markdown: string, onSection?: (heading: ArticleHeading) => void) {
   const renderer = new marked.Renderer()
   const link = renderer.link.bind(renderer)
   const image = renderer.image.bind(renderer)
   const heading = renderer.heading.bind(renderer)
+  const code = renderer.code.bind(renderer)
+  const table = renderer.table.bind(renderer)
+  const paragraph = renderer.paragraph.bind(renderer)
+  const blockquote = renderer.blockquote.bind(renderer)
 
-  // The entry title is the page's h1. Keep authored section links intact.
-  renderer.heading = (text, level, raw, slugger) =>
-    heading(text, level === 1 ? 2 : level, raw, slugger)
+  // Use the same slugger for navigation and content, including repeated headings.
+  let firstHeading = true
+  renderer.heading = (text, level, raw, slugger) => {
+    if (firstHeading) {
+      for (const id of ['main-content', 'subscribe', 'newsletter-title', 'newsletter-description',
+        'newsletter-note', 'newsletter-error', 'af-post-title', 'af-post-contents', 'af-post-more-title']) {
+        slugger.slug(id)
+      }
+      firstHeading = false
+    }
+    if (level > 2) return heading(text, level, raw, slugger)
+    const label = headingLabel(text)
+    const id = slugger.slug(raw, { dryrun: true })
+    if (label) onSection?.({ id: id || slugger.slug('section', { dryrun: true }), label })
+    return heading(text, 2, id ? raw : 'section', slugger).replace('<h2 ', '<h2 tabindex="-1" ')
+  }
+
+  let codeNumber = 0
+  let tableNumber = 0
+  renderer.code = (text, language, escaped) =>
+    code(text, language, escaped).replace('<pre>', `<pre tabindex="0" role="region" aria-label="Code example ${++codeNumber}">`)
+
+  renderer.table = (head, body) =>
+    `<div class="af-post-table" tabindex="0" role="region" aria-label="Article table ${++tableNumber}">${table(head, body)}</div>`
+
+  // A standalone Markdown image may have an explicit, already escaped title.
+  renderer.paragraph = text => {
+    const figure = text.match(/^<img [^>]* title="([^"]+)">$/)
+    return figure
+      ? `<figure>${text}<figcaption>${figure[1]}</figcaption></figure>\n`
+      : paragraph(text)
+  }
+
+  renderer.blockquote = body => {
+    const quote = body.match(/^<p>([^<]+(?:”|&quot;)) — ([^<]+)<\/p>\s*$/)
+    return quote
+      ? blockquote(`<p>${quote[1]}</p><cite>${quote[2]}</cite>`)
+      : blockquote(body)
+  }
 
   renderer.link = (href, title, text) => {
     if (!href) return text
